@@ -13,5 +13,6 @@
 - Windows Nushell gets its files without changing the user environment. The msstore IDs are Apple Music and Raycast. mise doesn't manage Scoop bucket URLs, so a hook adds Magpie's.
 - Request `brew shellenv` even if its bin and sbin already lead PATH.
 - Copy Vim-Plug once so `:PlugUpgrade` can replace it.
+- Write `login_shell` as `/bin/zsh`, not `zsh`: mise resolves `zsh` to `/usr/bin/zsh` and runs `chsh` when `/etc/passwd` says `/bin/zsh`, and `chsh` prompts for a PAM password. Keep `~/.zshenv` a regular file with a managed block, not a symlink to `dot_zshenv`.
 - Before opening a PR, run `.github/workflows/install.yml` locally with `arbitre` and Docker when possible. Verify macOS on GitHub after pushing.
 - Pass `--contrib CC1,CT1` to gitlint; it replaces the list in `.gitlint`.

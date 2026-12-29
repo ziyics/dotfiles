@@ -72,7 +72,7 @@ touch {{ stamp | quote }}
 """
 
 [bootstrap.user]
-login_shell = "zsh"
+login_shell = "/bin/zsh"
 
 [bootstrap.repos]
 "~/.local/share/vim-plug" = { url = "https://github.com/junegunn/vim-plug.git", depth = 1 }
