@@ -89,5 +89,5 @@ exclude = ["*.zwc", "zsh/local.zsh", "nushell/**"]
 "~/.vim/autoload/plug.vim" = { source = "~/.local/share/vim-plug/plug.vim", mode = "copy", create_if_missing = true, permissions = "0644" }
 "~/.vimrc" = "dot_vimrc"
 "~/.zprofile" = "dot_zprofile"
-"~/.zshenv" = "dot_zshenv"
+"~/.zshenv/dotfiles" = { source = "dot_zshenv", template = "tera" }
 "~/.zshrc" = "dot_zshrc"
