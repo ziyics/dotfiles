@@ -19,3 +19,5 @@ email = ajb459684460@gmail.com
 	lo = log --oneline
 [http]
 	postBuffer = 524288000
+[checkout]
+	workers = 0

@@ -18,5 +18,6 @@ Managed with [mise](https://mise.jdx.dev/).
 Install [mise](https://mise.jdx.dev/installing-mise.html) and make sure Git is on `PATH`.
 
 ```sh
-mise bootstrap --from https://github.com/ziyics/dotfiles.git --from-dir "$HOME/github/dotfiles"
+git clone https://github.com/ziyics/dotfiles.git
+cd dotfiles && mise bootstrap
 ```
