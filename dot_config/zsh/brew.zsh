@@ -1,8 +1,5 @@
-[[ -n "$HOMEBREW_PREFIX" ]] && return
-for brew_bin in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
-    if [[ -x "$brew_bin" ]]; then
-        eval "$("$brew_bin" shellenv)"
-        break
-    fi
+[[ -n ${HOMEBREW_PREFIX:-} ]] || for brew_prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
+    [[ -x $brew_prefix/bin/brew ]] && eval "$(PATH="$brew_prefix/bin:$PATH" "$brew_prefix/bin/brew" shellenv "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")" && break
 done
-unset brew_bin
+unset brew_prefix
+[[ -n ${HOMEBREW_PREFIX:-} ]]

@@ -1,0 +1,39 @@
+[bootstrap.packages]
+"winget:Microsoft.WindowsTerminal" = "latest"
+"winget:Microsoft.VisualStudioCode" = "latest"
+"winget:Google.Chrome" = "latest"
+"winget:Obsidian.Obsidian" = "latest"
+"winget:Tencent.WeChat.Universal" = "latest"
+"winget:Tencent.QQ.NT" = "latest"
+"winget:Microsoft.PowerToys" = "latest"
+"winget:7zip.7zip" = "latest"
+"winget:ClashVergeRev.ClashVergeRev" = "latest"
+"winget:Microsoft.WSL" = "latest"
+"winget:Canonical.Ubuntu.2204" = "latest"
+"winget:Nushell.Nushell" = "latest"
+"winget:sharkdp.fd" = "latest"
+"winget:junegunn.fzf" = "latest"
+"winget:BurntSushi.ripgrep.MSVC" = "latest"
+"winget:ajeetdsouza.zoxide" = "latest"
+"winget:Neovim.Neovim" = "latest"
+"winget:GitHub.cli" = "latest"
+"winget:liule.Snipaste" = "latest"
+"winget:9PFHDD62MXS1" = "latest"
+"winget:9PFXXSHC64H3" = "latest"
+"scoop:git" = "latest"
+"scoop:nerd-fonts/FiraCode-NF-Mono" = "latest"
+"scoop:nerd-fonts/SourceCodePro-NF-Mono" = "latest"
+"scoop:magpie/magpie-app" = "latest"
+
+[bootstrap.hooks.pre-packages]
+run_windows = '''powershell.exe -NoProfile -Command "if ((Get-Command scoop -ErrorAction Ignore) -and -not (scoop bucket list | Where-Object Name -eq magpie)) { scoop bucket add magpie https://github.com/yetone/magpie-releases }"'''
+
+[dotfile_groups.nushell]
+root = "dot_config/nushell"
+target = '''
+{% set xdg = env.XDG_CONFIG_HOME | default(value='') -%}
+{% set base = xdg if xdg | replace(from='\\', to='/') is matching(pat='^([A-Za-z]:/|//[^/]+/[^/]+)') else env.APPDATA -%}
+{{ [base, 'nushell'] | join_path -}}
+'''
+mode = "copy"
+manifest = "git"

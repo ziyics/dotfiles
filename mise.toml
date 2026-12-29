@@ -1,0 +1,8 @@
+min_version = "2026.12.21"
+
+[settings.dotfiles]
+root = "{{ config_root }}"
+
+[settings.rust]
+cargo_home = "~/.cargo"
+rustup_home = "~/.rustup"

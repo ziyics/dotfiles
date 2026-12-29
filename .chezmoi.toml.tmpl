@@ -1,7 +1,0 @@
-{{- $gui := false -}}
-{{- if eq .chezmoi.os "darwin" -}}{{- $gui = promptBoolOnce . "gui" "gui" true -}}{{- end -}}
-mode = "symlink"
-sourceDir = {{ .chezmoi.workingTree | quote }}
-
-[data]
-    gui = {{ $gui }}

@@ -1,72 +1,70 @@
-autoload -U colors && colors
 autoload -Uz vcs_info
 zmodload zsh/datetime
 
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git:*' formats '[%b]'
 zstyle ':vcs_info:git:*' actionformats '[%b|%a]'
+zstyle -e ':vcs_info:git:*' command '
+    reply=(git)
+    if [[ -z ${GIT_DIR-} ]]; then
+        local dir=${${:-.}:A}
+        while [[ $dir == /* ]]; do
+            [[ -e ${dir%/}/.git || -e ${dir%/}/HEAD || -L ${dir%/}/HEAD ]] && break
+            if [[ $dir == / ]]; then reply=(/dev/null); break; fi
+            dir=${dir:h}
+        done
+    fi
+'
 
 typeset -F cmd_start_time=0
-typeset -F cmd_elapsed=0
+typeset _prompt_dir _prompt_elapsed
 
 preexec() { cmd_start_time=$EPOCHREALTIME }
 
 precmd() {
     vcs_info
-    if (( cmd_start_time > 0 )); then
-        cmd_elapsed=$(( EPOCHREALTIME - cmd_start_time ))
-        cmd_start_time=0
+    _collapsed_pwd
+    _format_cmd_time
+    cmd_start_time=0
+}
+
+_format_cmd_time() {
+    _prompt_elapsed=''
+    (( cmd_start_time > 0 )) || return 0
+    local -F elapsed=$(( EPOCHREALTIME - cmd_start_time ))
+    (( elapsed >= 1 )) || return 0
+    local -i whole=$(( elapsed )) hours minutes
+    (( hours = whole / 3600, minutes = whole % 3600 / 60 ))
+    local seconds=$(( elapsed - hours * 3600 - minutes * 60 ))
+    if (( hours )); then
+        printf -v _prompt_elapsed '%dh %dm %.1fs' $hours $minutes $seconds
+    elif (( minutes )); then
+        printf -v _prompt_elapsed '%dm %.1fs' $minutes $seconds
     else
-        cmd_elapsed=0
+        printf -v _prompt_elapsed '%.1fs' $seconds
     fi
 }
 
-function _cmd_exec_time() {
-    (( cmd_elapsed < 1.0 )) && return
-
-    typeset -i total_secs=$(( cmd_elapsed ))
-    typeset -i hrs=$(( total_secs / 3600 ))
-    typeset -i mins=$(( (total_secs % 3600) / 60 ))
-    local secs=$(( cmd_elapsed - hrs * 3600 - mins * 60 ))
-
-    if (( hrs > 0 )); then
-        printf '%dh %dm %.1fs' $hrs $mins $secs
-    elif (( mins > 0 )); then
-        printf '%dm %.1fs' $mins $secs
-    else
-        printf '%.1fs' $secs
+_collapsed_pwd() {
+    local directory="$PWD" part
+    local -i i
+    if [[ "$directory" == "$HOME" ]]; then
+        _prompt_dir='~'
+        return 0
     fi
-}
-
-function _collapsed_pwd() {
-    local pwd="${1:-$PWD}" home="$HOME"
-    local size=${#home}
-    if [[ "$pwd" == "/" ]]; then
-        echo "/"
-        return
-    elif [[ "$pwd" == "$home" ]]; then
-        echo "~"
-        return
-    fi
-    [[ "$pwd" == "$home/"* ]] && pwd="~${pwd:$size}"
-    local -a elements=("${(s:/:)pwd}")
-    local length=${#elements}
-    for i in {1..$((length-1))}; do
-        local elem=${elements[$i]}
-        if [[ ${#elem} > 1 ]]; then
-            if [[ "$elem" == .* ]]; then
-                elements[$i]=${${elem//./}[1]}
-            else
-                elements[$i]=${elem[1]}
-            fi
+    [[ "$directory" == "$HOME/"* ]] && directory="~${directory#"$HOME"}"
+    local -a parts=("${(s:/:)directory}")
+    for (( i = 1; i < $#parts; i++ )); do
+        part=$parts[i]
+        if (( $#part > 1 )); then
+            [[ "$part" = .* ]] && part=${part//./}
+            parts[i]=$part[1]
         fi
     done
-    local IFS="/"
-    echo "${elements[*]}"
+    directory=${(j:/:)parts}
+    _prompt_dir=${directory//\%/%%}
 }
 
 setopt PROMPT_SUBST
-ctx=''
-(( EUID == 0 )) && ctx='%F{red}root@%F{white}%m:'
-export PROMPT="${ctx}"'%F{cyan}%B$(_collapsed_pwd)%b%F{green}${vcs_info_msg_0_}%(!.%F{red}%B#%b%f.%F{white}>%f) '
-export RPROMPT='%F{red}%(?..%?)%f $(_cmd_exec_time)'
+export PROMPT='%(0#.%F{red}root@%F{white}%m:.)%F{cyan}%B$_prompt_dir%b%F{green}${vcs_info_msg_0_}%(!.%F{red}%B#%b%f.%F{white}>%f) '
+export RPROMPT='%F{red}%(?..%?)%f $_prompt_elapsed'

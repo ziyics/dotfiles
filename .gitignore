@@ -1,4 +1,3 @@
 *.zwc
-/bin/lint-comments.sh
-/.comment-baseline
+/dot_config/zsh/local.zsh
 /.claude/
