@@ -1,21 +1,11 @@
 if [[ -o interactive && -t 1 ]] && (( $+commands[fzf] )); then
-    _fzf_int_file="$HOME/.cache/zsh/fzf-integration.zsh"
-    [[ ! -f "$_fzf_int_file" || "$commands[fzf]" -nt "$_fzf_int_file" ]] \
-        && fzf --zsh > "$_fzf_int_file" 2>/dev/null
-    [[ -f "$_fzf_int_file" ]] && source "$_fzf_int_file"
-    unset _fzf_int_file
+    source "${commands[fzf]:A:h:h}/shell/key-bindings.zsh"
+    source "${commands[fzf]:A:h:h}/shell/completion.zsh"
 fi
 
-if (( $+commands[fd] )); then
-    export FZF_DEFAULT_COMMAND="fd --type f --strip-cwd-prefix --hidden --follow --exclude={.git,.idea,.vscode,node_modules,.cache,.conan}"
-    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git . $HOME"
-else
-    export FZF_DEFAULT_COMMAND="find . -type f -not -path '*/.*' 2>/dev/null"
-    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND="find . -type d -not -path '*/.*' 2>/dev/null"
-fi
-
+export FZF_DEFAULT_COMMAND="fd --type f --strip-cwd-prefix --hidden --follow --exclude={.git,.idea,.vscode,node_modules,.cache,.conan}"
+export FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git . $HOME"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_COMPLETION_TRIGGER='\'
 export FZF_DEFAULT_OPTS='--height 80% --info=inline --layout=reverse'
 

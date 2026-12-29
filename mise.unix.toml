@@ -1,0 +1,91 @@
+[bootstrap.packages]
+"brew:fzf" = "latest"
+"brew:fd" = "latest"
+"brew:go" = "latest"
+"brew:ripgrep" = "latest"
+"brew:zoxide" = "latest"
+"brew:tlrc" = "latest"
+"brew:tmux" = "latest"
+"brew:uv" = "latest"
+"brew:wl-clipboard" = { os = "linux" }
+"brew:mas" = { os = "macos" }
+"apt:zsh" = { os = "linux" }
+"apt:curl" = { os = "linux" }
+"apt:git" = { os = "linux" }
+"apt:vim" = { os = "linux" }
+"apt:build-essential" = { os = "linux" }
+"brew-cask:ghostty" = { env = "gui" }
+"brew-cask:tinycast" = { env = "gui" }
+"brew-cask:rectangle" = { env = "gui" }
+"brew-cask:alt-tab" = { env = "gui" }
+"brew-cask:boringbar/chest/chest" = { env = "gui" }
+"brew-cask:maccy" = { env = "gui" }
+"brew-cask:snipaste" = { env = "gui" }
+"brew-cask:itsycal" = { env = "gui" }
+"brew-cask:betterdisplay" = { env = "gui" }
+"brew-cask:obsidian" = { env = "gui" }
+"brew-cask:omniwm" = { env = "gui", os = "macos/arm64" }
+"brew-cask:font-fira-code-nerd-font" = { env = "gui" }
+"brew-cask:font-sauce-code-pro-nerd-font" = { env = "gui" }
+"brew-cask:font-google-sans-code" = { env = "gui" }
+"brew-cask:font-symbols-only-nerd-font" = { env = "gui" }
+"mas:937984704" = { env = "gui" }
+
+[tools]
+rust = "stable"
+
+[bootstrap.hooks]
+post-packages = '''
+{% if (system_brew_prefix ~ '/bin/brew') is not file -%}
+NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+{%- endif %}
+'''
+post-dotfiles = """
+{% if (env.HOME ~ '/.config/zsh/local.zsh') is not exists -%}
+target="$HOME/.config/zsh/local.zsh"
+if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+  mkdir -p "${target%/*}"
+  umask 077
+  set -C
+  printf '%s\n' '# export PROXY_HOST=127.0.0.1 PROXY_PORT=7890' '# setproxy' > "$target"
+fi
+{% endif %}
+"""
+post-tools = '''
+{% if (env.HOME ~ '/.nvm/alias/default') is not file -%}
+export NVM_DIR="$HOME/.nvm" PROFILE=/dev/null
+mkdir -p "$NVM_DIR"
+[ -s "$NVM_DIR/nvm.sh" ] || curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+bash -c '. "$NVM_DIR/nvm.sh" && nvm install --lts'
+{%- endif %}
+'''
+final = """
+{% set stamp = env.HOME ~ '/.local/state/dotfiles/macos-defaults/' ~ ((config_root ~ '/mise.macos-defaults.toml') | hash_file) %}
+{% if os() == 'macos' and stamp is not file %}
+{{ mise_bin | quote }} -E macos-defaults bootstrap macos defaults apply --yes
+killall Dock Finder 2>/dev/null || true
+mkdir -p {{ stamp | dirname | quote }}
+touch {{ stamp | quote }}
+{% endif %}
+"""
+
+[bootstrap.user]
+login_shell = "zsh"
+
+[bootstrap.repos]
+"~/.local/share/vim-plug" = { url = "https://github.com/junegunn/vim-plug.git", depth = 1 }
+"~/.local/share/zinit/zinit.git" = { url = "https://github.com/zdharma-continuum/zinit.git", depth = 1 }
+
+[dotfile_groups.dot_config]
+target = "~/.config"
+manifest = "git"
+exclude = ["*.zwc", "zsh/local.zsh", "nushell/**"]
+
+[dotfiles]
+"~/.gitconfig" = "dot_gitconfig"
+"~/.tmux.conf" = "dot_tmux.conf"
+"~/.vim/autoload/plug.vim" = { source = "~/.local/share/vim-plug/plug.vim", mode = "copy", create_if_missing = true, permissions = "0644" }
+"~/.vimrc" = "dot_vimrc"
+"~/.zprofile" = "dot_zprofile"
+"~/.zshenv" = "dot_zshenv"
+"~/.zshrc" = "dot_zshrc"

@@ -1,0 +1,41 @@
+[bootstrap.settings.macos.defaults."NSGlobalDomain"]
+"KeyRepeat" = 2.0
+"InitialKeyRepeat" = 15.0
+"com.apple.trackpad.scaling" = 0.875
+"com.apple.mouse.scaling" = 2.0
+"com.apple.swipescrolldirection" = true
+"AppleInterfaceStyleSwitchesAutomatically" = true
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+"autohide" = true
+"orientation" = "bottom"
+"tilesize" = 44.0
+"magnification" = true
+"largesize" = 74
+"show-recents" = false
+"wvous-tl-corner" = 2
+"wvous-tl-modifier" = 0
+"wvous-bl-corner" = 1
+"wvous-bl-modifier" = 0
+"wvous-br-corner" = 5
+"wvous-br-modifier" = 0
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+"GloballyEnabled" = false
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+"AppleShowAllFiles" = true
+"ShowPathbar" = true
+"ShowStatusBar" = true
+"FXPreferredViewStyle" = "Nlsv"
+
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+"DSDontWriteNetworkStores" = true
+"DSDontWriteUSBStores" = true
+
+[bootstrap.settings.macos.power]
+displaysleep = 0
+sleep = 1

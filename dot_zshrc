@@ -1,22 +1,14 @@
 source "$HOME/.config/zsh/env.zsh"
 
-setopt HIST_IGNORE_ALL_DUPS sharehistory
-
-setopt AUTO_CD
-setopt EXTENDED_GLOB
-setopt INTERACTIVE_COMMENTS
-setopt NO_BEEP
+setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP
 
 source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
-autoload -Uz _zinit
-(( ${+_comps} )) && _comps[zinit]=_zinit
 
 if (( $+commands[brew] )) && [[ -n $HOMEBREW_PREFIX ]]; then
-    FPATH="$HOMEBREW_PREFIX/share/zsh/site-functions:${FPATH}"
+    fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" "${(@)fpath:#$HOMEBREW_PREFIX/share/zsh/site-functions}")
 fi
 
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23"
-export YSU_MODE=BESTMATCH
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23" YSU_MODE=BESTMATCH
 
 zinit blockf compile light-mode for zsh-users/zsh-completions
 
@@ -45,68 +37,58 @@ zinit lucid wait="0" compile light-mode for \
     zsh-users/zsh-syntax-highlighting \
     Aloxaf/fzf-tab
 
-if (( $+commands[uv] )); then
-    uv_comp_dir="$HOME/.cache/zsh/completions"
-    if [[ ! -f "$uv_comp_dir/_uv" ]] || [[ "$commands[uv]" -nt "$uv_comp_dir/_uv" ]]; then
-        mkdir -p "$uv_comp_dir" 2>/dev/null
-        uv generate-shell-completion zsh > "$uv_comp_dir/_uv" 2>/dev/null
-        uvx --generate-shell-completion zsh > "$uv_comp_dir/_uvx" 2>/dev/null
-        rm -f "$HOME/.zcompdump"
-    fi
-    fpath=("$uv_comp_dir" "${fpath[@]}")
-    unset uv_comp_dir
-fi
-
 autoload -Uz compinit
 () {
-    local dump="$HOME/.zcompdump" mtime
-    local comp_dir="$HOME/.local/share/zinit/completions" link
-    for link in "$comp_dir"/_*(N@); do
-        [[ -e "$link" ]] || command rm -f -- "$link"
-    done
-    zmodload -F zsh/stat b:zstat 2>/dev/null
-    mtime=$(zstat +mtime "$dump" 2>/dev/null || echo 0)
-    if (( EPOCHSECONDS - mtime < 86400 )); then
+    local dump="${ZINIT[ZCOMPDUMP_PATH]:-${ZDOTDIR:-$HOME}/.zcompdump}"
+    local -a fresh=("$dump"(N-m-1)) broken=("${ZINIT[COMPLETIONS_DIR]}"/_*(N-@))
+    (( $#broken )) && command rm -f -- "$broken[@]" "$dump" "$dump.zwc"
+    if (( $#fresh && ! $#broken )); then
         compinit -C -d "$dump"
     else
-        compinit -d "$dump"
+        compinit -d "$dump" && [[ -f "$dump" ]] && touch -cm -- "$dump"
     fi
 }
 
 zinit cdreplay -q
+autoload -Uz "${ZINIT[BIN_DIR]}/_zinit"
+compdef _zinit zinit
+
+_complete_uv() {
+    local script flag=generate-shell-completion
+    [[ $service == uvx ]] && flag=--generate-shell-completion
+    script=$(command "$service" "$flag" zsh 2>/dev/null) && [[ -n $script ]] || { _default; return; }
+    eval "$script" && "_$service" "$@"
+}
+compdef _complete_uv uv uvx
 
 zstyle ':fzf-tab:*' fzf-flags --height=50% --border --color=hl:yellow,hl+:yellow:bold
 zstyle ':fzf-tab:*' prefix ''
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':fzf-tab:*' switch-group 'ctrl-space' 'ctrl-/'
 
-zstyle ':fzf-tab:complete:(cd|ls|ll|cat|vim|nvim|code|less|more):*' fzf-preview 'ls -la $realpath'
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 $realpath'
-zstyle ':fzf-tab:complete:(kill|ps):*' fzf-preview 'ps -p $word -o pid,user,comm,args 2>/dev/null'
-zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-sort fzf-size
-zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset|expand):*' fzf-preview 'echo ${(P)word}'
-zstyle ':fzf-tab:complete:brew-(install|info|search):*' fzf-preview 'brew info $word 2>/dev/null || brew search $word 2>/dev/null'
-zstyle ':fzf-tab:complete:docker:*' fzf-preview 'docker inspect $word 2>/dev/null | jq -C ".[0]" 2>/dev/null || docker $word --help'
-zstyle ':fzf-tab:complete:kubectl:*' fzf-sort fzf-size
-
-[[ -f "$HOME/.config/zsh/fzf.zsh" ]] && source "$HOME/.config/zsh/fzf.zsh"
-[[ -f "$HOME/.config/zsh/prompt.zsh" ]] && source "$HOME/.config/zsh/prompt.zsh"
-[[ -f "$HOME/.config/zsh/alias.zsh" ]] && source "$HOME/.config/zsh/alias.zsh"
+for _zsh_config in "$HOME/.config/zsh/"{fzf,prompt,alias}.zsh; do
+    [[ -f $_zsh_config ]] && source "$_zsh_config"
+done
+unset _zsh_config
 
 export NVM_DIR="$HOME/.nvm"
 
 () {
-    local alias_val
-    local -a node_bins
-    alias_val=$(<"$NVM_DIR/alias/default") 2>/dev/null || return
+    local alias_val=default version
+    local -a seen node
     while [[ -f "$NVM_DIR/alias/$alias_val" ]]; do
+        (( ${seen[(Ie)$alias_val]} )) && return 0
+        seen+=("$alias_val")
         alias_val=$(<"$NVM_DIR/alias/$alias_val")
     done
-    alias_val="${alias_val//[[:space:]]/}"
-    alias_val="${alias_val#v}"
-    node_bins=("$NVM_DIR"/versions/node/v${alias_val}*/bin(N))
-    node_bins=(${(nO)node_bins})
-    (( $#node_bins )) && export PATH="${node_bins[1]}:$PATH"
+    version=${alias_val//[[:space:]]/}
+    version=${version#v}
+    if [[ $version == <->.<->.<-> ]]; then
+        node=("$NVM_DIR/versions/node/v$version/bin/node"(N-*))
+    elif [[ ${version%.} == <->(|.<->) ]]; then
+        node=("$NVM_DIR/versions/node/v${version%.}".*/bin/node(N-*nOn[1]))
+    fi
+    (( $#node )) && path=("${node[1]:h}" "${path[@]}")
 }
 
 nvm() {

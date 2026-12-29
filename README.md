@@ -1,12 +1,22 @@
-# dotfiles
+![Dotfiles terminal preview](./dotfiles-preview.png)
 
-Ubuntu / macOS / WSL, managed by [chezmoi](https://www.chezmoi.io).
+# ziyics's dotfiles
 
-```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin
-~/.local/bin/chezmoi -S ~/github/dotfiles init --apply Ziy1-Tan/dotfiles
+## Contents
+
+Managed with [mise](https://mise.jdx.dev/).
+
+- [Vim](./dot_vimrc) with Vim-Plug
+- [Zsh](./dot_zshrc) with Zinit, fzf, and zoxide on macOS and Linux
+- [tmux](./dot_tmux.conf), and [herdr](./dot_config/herdr/config.toml)
+- [macOS preferences](./mise.macos-defaults.toml) for the keyboard, trackpad, Dock, Finder, and power
+- [Homebrew](./mise.unix.toml) for Unix CLI tools, macOS apps and fonts
+- [Apt](./mise.unix.toml) for Linux prerequisites; [WinGet and Scoop](./mise.windows.toml) for Windows packages
+
+## Setup
+
+Install [mise](https://mise.jdx.dev/installing-mise.html) and make sure Git is on `PATH`.
+
+```sh
+mise bootstrap --from https://github.com/ziyics/dotfiles.git --from-dir "$HOME/github/dotfiles"
 ```
-
-Packages: `Brewfile` (Linux and macOS), `winget.json` and `scoop.json` (Windows, imported from WSL). `bin/check.sh` asserts the install.
-
-Proxy settings, tokens and installer PATH lines go in the untracked `~/.config/zsh/local.zsh`.

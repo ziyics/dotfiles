@@ -29,7 +29,6 @@ alias cedr='claude --dangerously-skip-permissions --resume'
 alias cx='codex'
 alias cxy='codex --yolo'
 alias cxyr='codex --yolo resume'
-alias che='chezmoi'
 alias cby='codebuddy -y'
 
 

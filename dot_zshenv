@@ -13,4 +13,9 @@ if [[ -n $WSL_DISTRO_NAME ]]; then
     unset _win_dir
 fi
 
-[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[[ -f "${CARGO_HOME:-$HOME/.cargo}/env" ]] && source "${CARGO_HOME:-$HOME/.cargo}/env"
+
+# [teamai:env:start]
+# DO NOT EDIT: This section is auto-managed by teamai
+[ -f '/Users/tanziyi/.teamai/env-loader.sh' ] && . '/Users/tanziyi/.teamai/env-loader.sh'
+# [teamai:env:end]
