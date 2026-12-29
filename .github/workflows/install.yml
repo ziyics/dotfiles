@@ -59,6 +59,7 @@ jobs:
 
       - name: Bootstrap
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           mise trust --all
           mise bootstrap --yes --force-dotfiles
 
