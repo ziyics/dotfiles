@@ -60,7 +60,7 @@ jobs:
       - name: Bootstrap
         run: |
           mise trust --all
-          mise bootstrap --yes
+          mise bootstrap --yes --force-dotfiles
 
       - name: Check installed state
         run: bin/check.sh
