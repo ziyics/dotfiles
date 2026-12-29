@@ -15,6 +15,7 @@
 "apt:vim" = { os = "linux" }
 "apt:build-essential" = { os = "linux" }
 "brew-cask:ghostty" = { env = "gui" }
+"brew-cask:rex-app" = { env = "gui" }
 "brew-cask:tinycast" = { env = "gui" }
 "brew-cask:rectangle" = { env = "gui" }
 "brew-cask:alt-tab" = { env = "gui" }
