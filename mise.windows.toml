@@ -16,6 +16,7 @@
 "winget:BurntSushi.ripgrep.MSVC" = "latest"
 "winget:ajeetdsouza.zoxide" = "latest"
 "winget:Neovim.Neovim" = "latest"
+"winget:GitHub.cli" = "latest"
 "winget:liule.Snipaste" = "latest"
 "winget:9PFHDD62MXS1" = "latest"
 "winget:9PFXXSHC64H3" = "latest"
