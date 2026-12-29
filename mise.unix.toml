@@ -1,4 +1,5 @@
 [bootstrap.packages]
+"brew:gh" = "latest"
 "brew:fzf" = "latest"
 "brew:fd" = "latest"
 "brew:go" = "latest"
