@@ -11,3 +11,16 @@ auto_switch = false
 
 [ui.toast]
 delivery = "herdr"
+
+[keys]
+split_vertical = "ctrl+d"
+split_horizontal = "ctrl+shift+d"
+close_pane = "ctrl+w"
+
+[[keys.command]]
+key = "alt+shift+f"
+type = "popup"
+command = "exec \"${SHELL:-sh}\""
+description = "floating shell"
+width = "80%"
+height = "80%"
