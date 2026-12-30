@@ -1,5 +1,14 @@
 [tools]
 node = "lts"
+uv = "latest"
+go = "latest"
+
+[env]
+LANG = "en_US.UTF-8"
+EDITOR = "vim"
+GOPROXY = "https://mirrors.aliyun.com/goproxy/,direct"
+BUN_INSTALL = "{{ env.HOME }}/.bun"
+_.path = ["{{ env.HOME }}/go/bin", "{{ env.HOME }}/.bun/bin"]
 
 [settings.github]
 credential_command = "gh auth token"
