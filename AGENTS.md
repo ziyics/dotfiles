@@ -16,7 +16,8 @@
 - uv manages Python interpreters, packages, virtual environments and tools, so mise only installs uv and leaves Python versions to uv.
 - `[bootstrap.mise_shell_activate]` skips symlinked dotfiles, so `dot_zshrc` and `dot_zprofile` activate mise themselves. `.zprofile` sets the shims PATH directly; `mise activate --shims` would fork to print that one line.
 - A tap whose repository isn't `homebrew-<name>` needs its URL pinned, as Chest's does.
-- Nushell on Windows gets its files without changing the user environment. The msstore IDs are Apple Music and Raycast. mise doesn't manage Scoop buckets, so a hook adds Magpie's.
+- Nushell on Windows gets its files without changing the user environment. The msstore ID is Apple Music. mise doesn't manage Scoop buckets, so a hook adds Magpie's.
+- `MISE_BASH_PATH` in `[env]` points mise tasks at Scoop Git's bash. Scoop doesn't put it on PATH, so mise would pick the WSL launcher, which can't run Windows script paths. mise reads `[env]` before resolving the task shell.
 - macOS defaults apply only when `mise.macos-defaults.toml` changes, so the hand-tuned Dock survives. Any byte change counts, so reformatting it restarts Dock and Finder.
 - Delete a setting that equals the default only if every supported build shares that default. tmux `mouse`, and Vim's `showcmd`, `wildmenu` and `nocompatible`, vary by build, version or system vimrc.
 - `brew shellenv` runs even when Homebrew already leads PATH. Vim-Plug is copied once so `:PlugUpgrade` can replace it.
