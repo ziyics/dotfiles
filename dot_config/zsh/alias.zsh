@@ -31,7 +31,6 @@ alias cxy='codex --yolo'
 alias cxyr='codex --yolo resume'
 alias cby='codebuddy -y'
 
-
 codex() {
   if (( ${@[(Ie)--no-daemon]} )); then
     command codex "$@"

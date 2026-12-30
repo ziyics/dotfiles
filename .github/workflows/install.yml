@@ -20,7 +20,7 @@ env:
 
 jobs:
   install:
-    name: ${{ matrix.name }}
+    name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container }}
     timeout-minutes: 30
@@ -28,12 +28,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: ubuntu-24.04
-            runner: ubuntu-24.04
+          - runner: ubuntu-24.04
             container: ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
             mise_sha256: 43f7f3f2176f0cbf5ff69345604c86d55d6dacf062a73c5a4805b952afe406c0
-          - name: macos-15
-            runner: macos-15
+          - runner: macos-15
             mise_sha256: 69a8f8d4fa69a53dfda560532c09bc9247bbbdcd2a866ab174ba3438bd33994b
     env:
       TERM: xterm-256color
