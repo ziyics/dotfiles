@@ -22,6 +22,6 @@
 - Delete a setting that equals the default only if every supported build shares that default. tmux `mouse`, and Vim's `showcmd`, `wildmenu` and `nocompatible`, vary by build, version or system vimrc.
 - `brew shellenv` runs even when Homebrew already leads PATH. Vim-Plug is copied once so `:PlugUpgrade` can replace it.
 - `login_shell` is `/bin/zsh`, not `zsh`: mise resolves `zsh` to `/usr/bin/zsh`, then runs `chsh`, which asks for a password.
-- `~/.zshenv` and `~/.gitconfig` are managed blocks, so lines other tools add stay out of the repo. `template = "tera"` makes an entry a block.
+- `~/.zshenv` and `~/.gitconfig` are managed blocks, so lines other tools add stay out of the repo. `template = "tera"` makes an entry a block. `.zshenv` renders the Windows username through `exec()` at bootstrap because WSL exports no Windows username; the PATH filter stays in the shell file because mise `[env]` activates after compinit and cannot drop PATH entries.
 - Hooks live in `.git/hooks/` and the global `core.hooksPath` hooks call them. The `bootstrap` task writes them through stdout because `mise generate git-pre-commit --write` would overwrite the global hook.
 - Before a PR, run `.github/workflows/install.yml` locally with `arbitre` and Docker if you can; check macOS on GitHub after pushing.
