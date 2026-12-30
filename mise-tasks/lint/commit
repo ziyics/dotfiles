@@ -1,0 +1,5 @@
+#!/bin/bash
+#MISE description="Lint a commit message file"
+#MISE tools={"pipx:gitlint-core" = "0.19.1"}
+set -euo pipefail
+exec gitlint --staged --msg-filename "$1"

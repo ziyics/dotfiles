@@ -1,1 +1,2 @@
 source "$HOME/.config/zsh/brew.zsh"
+path=("${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims" "${path[@]}")

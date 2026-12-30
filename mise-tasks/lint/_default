@@ -1,0 +1,5 @@
+#!/bin/bash
+#MISE description="Check mise config formatting and repo rules"
+#MISE depends=["lint:rules"]
+set -euo pipefail
+exec mise fmt --check

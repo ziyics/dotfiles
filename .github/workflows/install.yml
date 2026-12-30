@@ -63,5 +63,8 @@ jobs:
           mise trust --all
           mise bootstrap --yes --force-dotfiles
 
+      - name: Lint
+        run: mise run lint
+
       - name: Check installed state
-        run: bin/check.sh
+        run: mise run check
