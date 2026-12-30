@@ -4,14 +4,16 @@
 
 - The checkout lives at `~/github/dotfiles`. Never read, print or commit `~/.config/zsh/local.zsh`; it may hold secrets. `~/.config/mise/config.local.toml` is untracked because it names work npm CLIs.
 - Source files carry no comments except tool markers. Decisions go here.
-- Unix CLI tools come from Homebrew; apt installs only prerequisites, since Ubuntu 22.04's apt zoxide recurses on `cd`. WSL never touches Windows.
+- Unix CLI tools come from Homebrew, except language runtimes and their managers, which mise owns, and Claude Code and oxfmt, which npm installs into `~/.local`. apt installs only prerequisites, since Ubuntu 22.04's apt zoxide recurses on `cd`. WSL never touches Windows.
 - Zsh load order matters: completion and ZLE prerequisites load first and synchronously; highlighting and fzf-tab load last. Zinit writes into its plugin directories, so they stay out of `[bootstrap.repos]`, and checks discard the first start, when it clones them.
 - Zsh startup forks nothing. The OMZ git plugin forks Git, so it stays out. On WSL, zsh scans every PATH entry, so PATH keeps only the Windows paths in use; Scoop shims need PowerShell.
 - `vcs_info` owns Git; Git discovery is skipped only where no repository can exist.
 - Codex runs with `--no-daemon` so herdr hooks get the right pane ID.
 - OmniWM needs macOS 26, which mise can't check. An unavailable WinGet ID fails the run.
-- A shell `GOPATH` overrides `go env -w`, so Go manages its own paths.
-- Node, npm CLIs and `github.credential_command` live in mise's global config. mise ignores the credential in a project config, and without it tap lookups hit GitHub's rate limit.
+- A shell `GOPATH` overrides `go env -w`, so Go manages its own paths. mise installs the latest Go and adds `~/go/bin` to PATH.
+- Node, uv, Go, shared environment variables and `github.credential_command` live in mise's global config. Work npm CLIs live in `config.local.toml`; Claude Code and oxfmt are installed locally under `~/.local` so they do not depend on mise's npm backend. mise ignores the credential in a project config, and without it tap lookups hit GitHub's rate limit.
+- Claude Code needs `--allow-scripts=@anthropic-ai/claude-code` during `npm install -g --prefix ~/.local`, or its postinstall skips the native binary.
+- uv manages Python interpreters, packages, virtual environments and tools, so mise only installs uv and leaves Python versions to uv.
 - `[bootstrap.mise_shell_activate]` skips symlinked dotfiles, so `dot_zshrc` and `dot_zprofile` activate mise themselves. `.zprofile` sets the shims PATH directly; `mise activate --shims` would fork to print that one line.
 - A tap whose repository isn't `homebrew-<name>` needs its URL pinned, as Chest's does.
 - Nushell on Windows gets its files without changing the user environment. The msstore IDs are Apple Music and Raycast. mise doesn't manage Scoop buckets, so a hook adds Magpie's.
@@ -20,5 +22,5 @@
 - `brew shellenv` runs even when Homebrew already leads PATH. Vim-Plug is copied once so `:PlugUpgrade` can replace it.
 - `login_shell` is `/bin/zsh`, not `zsh`: mise resolves `zsh` to `/usr/bin/zsh`, then runs `chsh`, which asks for a password.
 - `~/.zshenv` and `~/.gitconfig` are managed blocks, so lines other tools add stay out of the repo. `template = "tera"` makes an entry a block.
-- Hooks live in `.git/hooks/` and the global `core.hooksPath` hooks call them. `mise generate git-pre-commit --write` would overwrite the global hook, so on a fresh clone redirect its output and `chmod +x`: `--hook pre-commit --task lint` and `--hook commit-msg --task lint:commit`.
+- Hooks live in `.git/hooks/` and the global `core.hooksPath` hooks call them. The `bootstrap` task writes them through stdout because `mise generate git-pre-commit --write` would overwrite the global hook.
 - Before a PR, run `.github/workflows/install.yml` locally with `arbitre` and Docker if you can; check macOS on GitHub after pushing.

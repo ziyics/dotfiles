@@ -1,4 +1,4 @@
-source "$HOME/.config/zsh/env.zsh"
+source "$HOME/.config/zsh/brew.zsh"
 
 setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP
 
@@ -72,8 +72,6 @@ done
 unset _zsh_config
 
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 
 path=(${path:#$HOME/.local/bin})
 path+=("$HOME/.local/bin")

@@ -17,7 +17,7 @@ zstyle -e ':vcs_info:git:*' command '
 '
 
 typeset -F cmd_start_time=0
-typeset _prompt_dir _prompt_elapsed
+typeset -g _prompt_dir='' _prompt_elapsed=''
 
 preexec() { cmd_start_time=$EPOCHREALTIME }
 

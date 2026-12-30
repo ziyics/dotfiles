@@ -16,7 +16,7 @@ if grep -qE '(^|/)config\.local\.toml$' <<<"$tracked"; then
 fi
 
 zsh_files=(dot_zshrc dot_zprofile dot_zshenv dot_config/zsh/*.zsh)
-task_files=(mise-tasks/check mise-tasks/lint/*)
+task_files=(mise-tasks/bootstrap mise-tasks/check mise-tasks/lint/*)
 hash_files=("${zsh_files[@]}" dot_tmux.conf dot_gitconfig dot_config/ghostty/config dot_config/herdr/config.toml dot_config/nushell/*.nu mise*.toml dot_config/mise/config.toml "${task_files[@]}")
 if out=$( { grep -nE '^[[:space:]]*#' "${hash_files[@]}"; grep -nE '^[[:space:]]*"' dot_vimrc; } 2>/dev/null | grep -vE ':1:#!|:[0-9]+:#MISE '); then
   fail "source comments are for tool markers only:

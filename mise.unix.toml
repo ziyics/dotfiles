@@ -5,11 +5,9 @@ rust = "stable"
 "brew:fd" = "latest"
 "brew:fzf" = "latest"
 "brew:gh" = "latest"
-"brew:go" = "latest"
 "brew:ripgrep" = "latest"
 "brew:tlrc" = "latest"
 "brew:tmux" = "latest"
-"brew:uv" = "latest"
 "brew:zoxide" = "latest"
 "brew:mas" = { os = "macos" }
 "brew:wl-clipboard" = { os = "linux" }

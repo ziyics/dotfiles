@@ -1,0 +1,23 @@
+#!/bin/bash
+#MISE description="Install this checkout's Git hooks"
+set -euo pipefail
+cd -P "${MISE_PROJECT_ROOT:-$(dirname "$0")/..}"
+
+hooks_dir="$(git rev-parse --git-common-dir)/hooks"
+mkdir -p "$hooks_dir"
+
+write_hook() {
+  local hook="$1" task="$2" target tmp
+  target="$hooks_dir/$hook"
+  tmp="$(mktemp)"
+  mise generate git-pre-commit --hook "$hook" --task "$task" >"$tmp"
+  chmod +x "$tmp"
+  if cmp -s "$tmp" "$target"; then
+    rm -f "$tmp"
+  else
+    mv "$tmp" "$target"
+  fi
+}
+
+write_hook pre-commit lint
+write_hook commit-msg lint:commit
