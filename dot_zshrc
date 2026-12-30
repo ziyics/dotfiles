@@ -1,3 +1,5 @@
+source "$HOME/.config/zsh/brew.zsh"
+
 setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP
 
 source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
