@@ -21,8 +21,9 @@ out=$(mise bootstrap --dry-run 2>&1) || fail "$out"
 [[ "$out" != *install.sh* ]] || fail "$out"
 
 shell=$(command -v zsh)
+mise_dir=$(dirname "$(command -v mise)")
 check_zsh() {
-  env -u HOMEBREW_PREFIX PATH="$HOME/.local/bin:/usr/bin:/bin" "$shell" -ic '
+  env -u HOMEBREW_PREFIX PATH="$HOME/.local/bin:$mise_dir:/usr/bin:/bin" "$shell" -ic '
     for cmd in brew zsh curl fzf fd go rg zoxide tmux tldr uv uvx rustup; do
       command -v "$cmd" >/dev/null || { print -ru2 -- "$cmd not installed"; exit 1; }
     done
