@@ -6,8 +6,6 @@ email = ajb459684460@gmail.com
 	path = ~/.gitconfig-gongfeng
 [safe]
 	directory = *
-[color]
-	ui = auto
 [core]
 	editor = vim
 	quotepath = false

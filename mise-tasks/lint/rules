@@ -28,7 +28,7 @@ if out=$(grep -nE '\$\([^(]|`' "${zsh_files[@]}" | grep -vE "$allowed_subshells"
   fail "zsh startup must not fork; use zsh parameters instead:
 $out"
 fi
-if grep -nE 'zinit .*(OMZP?::git[/ ]|OMZP::git\.)|OMZP::git' dot_zshrc >/dev/null; then
+if grep -qE 'OMZP?::(plugins/)?git([/. ]|$)' dot_zshrc; then
   fail 'the OMZ git plugin forks Git at startup'
 fi
 if grep -qE '(^|[^_])(NVM_DIR|nvm\.sh|\bnvm\b)' "${zsh_files[@]}" mise*.toml mise-tasks/check; then
@@ -48,11 +48,9 @@ for target in .zshenv .gitconfig; do
     fail "~/$target must be a tera block edit, not a symlink"
   fi
 done
-if grep -qE '^"brew(-cask)?:[^"/]+/[^"/]+/' <<<"$unix_config"; then
-  while read -r tap; do
-    grep -qE "^\"$tap\" = " <<<"$unix_config" || fail "pin the URL for tap $tap in [bootstrap.brew.taps]"
-  done < <(grep -oE '^"brew(-cask)?:[^"/]+/[^"/]+/' <<<"$unix_config" | sed -E 's/^"brew(-cask)?://; s#/$##' | sort -u)
-fi
+while read -r tap; do
+  grep -qE "^\"$tap\" = " <<<"$unix_config" || fail "pin the URL for tap $tap in [bootstrap.brew.taps]"
+done < <(grep -oE '^"brew(-cask)?:[^"/]+/[^"/]+/' <<<"$unix_config" | sed -E 's/^"brew(-cask)?://; s#/$##' | sort -u)
 if grep -qE '^"brew:[^"]+" = .*os = "windows"|^"(apt|brew):' mise.windows.toml; then
   fail 'Unix packages belong in mise.unix.toml'
 fi

@@ -3,8 +3,6 @@ font-family = FiraCode Nerd Font Mono
 font-family = PingFang SC
 font-family = Apple Color Emoji
 
-background-opacity = 1.0
-
 theme = Tomorrow Night
 
 window-width = 108
@@ -14,17 +12,10 @@ window-show-tab-bar = always
 window-new-tab-position = end
 
 shell-integration-features = no-cursor
-cursor-style = block
 
 scrollback-limit = 1000000
-scrollbar = system
 
 selection-word-chars = \t'"│`|:;,()[]{}<>$
-
-tab-inherit-working-directory = true
-window-inherit-working-directory = true
-
-link-url = true
 
 keybind = shift+enter=text:\x1b[13;2u
 
