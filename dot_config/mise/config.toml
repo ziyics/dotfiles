@@ -1,0 +1,5 @@
+[tools]
+node = "lts"
+
+[settings.github]
+credential_command = "gh auth token"

@@ -71,39 +71,14 @@ for _zsh_config in "$HOME/.config/zsh/"{fzf,prompt,alias}.zsh; do
 done
 unset _zsh_config
 
-export NVM_DIR="$HOME/.nvm"
-
-() {
-    local alias_val=default version
-    local -a seen node
-    while [[ -f "$NVM_DIR/alias/$alias_val" ]]; do
-        (( ${seen[(Ie)$alias_val]} )) && return 0
-        seen+=("$alias_val")
-        alias_val=$(<"$NVM_DIR/alias/$alias_val")
-    done
-    version=${alias_val//[[:space:]]/}
-    version=${version#v}
-    if [[ $version == <->.<->.<-> ]]; then
-        node=("$NVM_DIR/versions/node/v$version/bin/node"(N-*))
-    elif [[ ${version%.} == <->(|.<->) ]]; then
-        node=("$NVM_DIR/versions/node/v${version%.}".*/bin/node(N-*nOn[1]))
-    fi
-    (( $#node )) && path=("${node[1]:h}" "${path[@]}")
-}
-
-nvm() {
-    unset -f nvm
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-    [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-    nvm "$@"
-}
-
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 path=(${path:#$HOME/.local/bin})
 path+=("$HOME/.local/bin")
+
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 if (( $+commands[zoxide] )); then
     eval "$(zoxide init --cmd cd zsh)"

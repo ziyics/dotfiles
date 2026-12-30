@@ -1,14 +1,14 @@
 #!/bin/bash
+#MISE description="Bootstrap this machine and check the result"
 set -euo pipefail
-cd -P "${1:-$(dirname "$0")/..}"
+cd -P "${MISE_PROJECT_ROOT:-$(dirname "$0")/..}"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 export PATH="$HOME/.local/bin:$PATH" TERM="${TERM:-xterm-256color}"
 . dot_config/zsh/brew.zsh || fail 'Homebrew environment unavailable'
-for file in .nvm/alias/default .config/zsh/local.zsh .local/share/zinit/zinit.git/zinit.zsh .vim/autoload/plug.vim; do
+for file in .config/zsh/local.zsh .local/share/zinit/zinit.git/zinit.zsh .vim/autoload/plug.vim; do
   [[ -f "$HOME/$file" ]] || fail "Missing ~/$file"
 done
-[[ -s "$HOME/.nvm/nvm.sh" ]] || fail 'nvm not installed'
 [[ ! -L "$HOME/.config/zsh/local.zsh" ]] || fail 'local.zsh should be a regular file'
 
 mise bootstrap status --missing
@@ -28,7 +28,7 @@ check_zsh() {
     done
     [[ $_comps[uv] == _complete_uv && $_comps[uvx] == _complete_uv ]] || { print -ru2 -- "uv completions not registered"; exit 1; }
     [[ $_comps[zinit] == _zinit ]] || { print -ru2 -- "zinit completion not registered"; exit 1; }
-    [[ ${commands[node]} == "$HOME/.nvm/versions/node/"*/bin/node ]] && node --version >/dev/null || { print -ru2 -- "NVM default Node is unavailable"; exit 1; }
+    [[ ${commands[node]:A} == */mise/installs/node/* ]] && node --version >/dev/null || { print -ru2 -- "mise Node is unavailable"; exit 1; }
     rustc --version >/dev/null || exit 1
     fzf --zsh >/dev/null
   '
