@@ -42,3 +42,6 @@ manifest = "git"
 
 [bootstrap.hooks.pre-packages]
 run_windows = '''powershell.exe -NoProfile -Command "if ((Get-Command scoop -ErrorAction Ignore) -and -not (scoop bucket list | Where-Object Name -eq magpie)) { scoop bucket add magpie https://github.com/yetone/magpie-releases }"'''
+
+[bootstrap.hooks.post-dotfiles]
+run_windows = '''cmd /c "zoxide init nushell --cmd cd > %USERPROFILE%\.zoxide.nu"'''
