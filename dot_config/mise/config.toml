@@ -8,7 +8,29 @@ LANG = "en_US.UTF-8"
 EDITOR = "vim"
 GOPROXY = "https://mirrors.aliyun.com/goproxy/,direct"
 BUN_INSTALL = "{{ env.HOME }}/.bun"
+FZF_DEFAULT_COMMAND = "fd --type f --strip-cwd-prefix --hidden --follow --exclude={.git,.idea,.vscode,node_modules,.cache,.conan}"
+FZF_CTRL_T_COMMAND = "fd --type f --strip-cwd-prefix --hidden --follow --exclude={.git,.idea,.vscode,node_modules,.cache,.conan}"
+FZF_ALT_C_COMMAND = "fd --type d --hidden --exclude .git . {{ env.HOME }}"
+FZF_COMPLETION_TRIGGER = '\'
+FZF_DEFAULT_OPTS = "--height 80% --info=inline --layout=reverse"
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE = "fg=23"
 _.path = ["{{ env.HOME }}/go/bin", "{{ env.HOME }}/.bun/bin"]
+
+[shell_alias]
+cl = "clear"
+sz = "source ~/.zshrc"
+ll = "{% if os() == 'macos' %}ls -lhG{% else %}ls -lh --color=auto{% endif %}"
+t = "tmux"
+ta = "tmux a -d -t 0"
+td = "tmux detach"
+ce = "claude"
+ced = "claude --dangerously-skip-permissions"
+cedr = "claude --dangerously-skip-permissions --resume"
+cx = "codex"
+cxy = "codex --yolo"
+cxyr = "codex --yolo resume"
+cby = "codebuddy -y"
+nsa = "npx-skills-add"
 
 [settings.github]
 credential_command = "gh auth token"

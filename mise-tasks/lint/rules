@@ -61,7 +61,7 @@ if grep -nE 'credential_command' mise.toml mise.unix.toml mise.windows.toml >/de
   fail 'github.credential_command is ignored in project config; keep it in dot_config/mise/config.toml'
 fi
 
-if ! grep -qE 'command codex --no-daemon' dot_config/zsh/alias.zsh; then
+if ! grep -qE 'command codex --no-daemon' dot_zshrc; then
   fail 'run the Codex TUI with --no-daemon'
 fi
 

@@ -2,11 +2,11 @@ source "$HOME/.config/zsh/brew.zsh"
 
 HISTFILE="${HISTFILE:-$HOME/.zsh_history}" HISTSIZE=50000 SAVEHIST=10000
 setopt EXTENDED_HISTORY HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_VERIFY SHARE_HISTORY
-setopt AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP COMPLETE_IN_WORD ALWAYS_TO_END NO_FLOW_CONTROL
+setopt AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP COMPLETE_IN_WORD ALWAYS_TO_END NO_FLOW_CONTROL PROMPT_SUBST
 WORDCHARS=''
 
 bindkey -e
-autoload -Uz edit-command-line
+autoload -Uz edit-command-line vcs_info
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
 bindkey '^[[H' beginning-of-line '^[[F' end-of-line '^[OH' beginning-of-line '^[OF' end-of-line
@@ -26,12 +26,11 @@ _sudo_command_line() {
 zle -N _sudo_command_line
 bindkey '\e\e' _sudo_command_line
 
-_zsh_plugins="${XDG_DATA_HOME:-$HOME/.local/share}/zsh"
-
-if (( $+commands[brew] )) && [[ -n $HOMEBREW_PREFIX ]]; then
-    fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" "${(@)fpath:#$HOMEBREW_PREFIX/share/zsh/site-functions}")
-fi
-fpath=("$_zsh_plugins/zsh-completions/src" $fpath)
+fpath=(
+    ~/.local/share/zsh/zsh-completions/src
+    $HOMEBREW_PREFIX/share/zsh/site-functions
+    ${fpath:#$HOMEBREW_PREFIX/share/zsh/site-functions}
+)
 fpath=(${^fpath}(N-/))
 
 zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
@@ -40,18 +39,19 @@ zstyle ':completion:*' menu no
 zstyle ':completion:*' special-dirs true
 zstyle ':completion:*' use-cache yes
 zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:*' fzf-flags --height=50% --border --color=hl:yellow,hl+:yellow:bold
+zstyle ':fzf-tab:*' prefix ''
+zstyle ':fzf-tab:*' switch-group 'ctrl-space' 'ctrl-/'
 
 autoload -Uz compinit bashcompinit
-() {
-    local dump="${ZDOTDIR:-$HOME}/.zcompdump"
-    local -a fresh=("$dump"(N-m-1))
-    if (( $#fresh )); then
-        compinit -C -d "$dump"
-    else
-        compinit -d "$dump" && [[ -f "$dump" ]] && touch -cm -- "$dump"
-    fi
-}
+_zcompdump=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
+if (( $#_zcompdump )); then
+    compinit -C
+else
+    compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump
+fi
 bashcompinit
+unset _zcompdump
 
 _complete_uv() {
     local script flag=generate-shell-completion
@@ -61,32 +61,109 @@ _complete_uv() {
 }
 compdef _complete_uv uv uvx
 
-zstyle ':fzf-tab:*' fzf-flags --height=50% --border --color=hl:yellow,hl+:yellow:bold
-zstyle ':fzf-tab:*' prefix ''
-zstyle ':fzf-tab:*' switch-group 'ctrl-space' 'ctrl-/'
+[[ -s ~/.bun/_bun ]] && source ~/.bun/_bun
 
-for _zsh_config in "$HOME/.config/zsh/"{fzf,prompt,alias}.zsh; do
-    [[ -f $_zsh_config ]] && source "$_zsh_config"
-done
-unset _zsh_config
+if [[ -o interactive && -t 1 ]] && (( $+commands[fzf] )); then
+    source "${commands[fzf]:A:h:h}/shell/key-bindings.zsh"
+    source "${commands[fzf]:A:h:h}/shell/completion.zsh"
+fi
 
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+_fzf_compgen_path() {
+    fd --hidden --follow --exclude .git . "$1"
+}
 
-path=(${path:#$HOME/.local/bin})
-path+=("$HOME/.local/bin")
+_fzf_compgen_dir() {
+    fd --type d --hidden --follow --exclude .git . "$1"
+}
+
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats '[%b]'
+zstyle ':vcs_info:git:*' actionformats '[%b|%a]'
+zstyle -e ':vcs_info:git:*' command '
+    reply=(git)
+    if [[ -z ${GIT_DIR-} ]]; then
+        local dir=${${:-.}:A}
+        while [[ $dir == /* ]]; do
+            [[ -e ${dir%/}/.git || -e ${dir%/}/HEAD || -L ${dir%/}/HEAD ]] && break
+            if [[ $dir == / ]]; then reply=(/dev/null); break; fi
+            dir=${dir:h}
+        done
+    fi
+'
+
+zmodload zsh/datetime
+typeset -F cmd_start_time=0
+typeset -g _prompt_dir='' _prompt_elapsed=''
+
+preexec() {
+    cmd_start_time=$EPOCHREALTIME
+}
+
+precmd() {
+    vcs_info
+    local -a parts=("${(@s:/:)${${PWD/#%$HOME/~}/#$HOME\//~/}}")
+    (( $#parts > 1 )) && parts[1,-2]=("${(@M)${(@)parts[1,-2]//./}#?}")
+    _prompt_dir=${(j:/:)parts//\%/%%}
+    _prompt_elapsed=''
+    local -F s=$(( cmd_start_time > 0 ? EPOCHREALTIME - cmd_start_time : 0 ))
+    cmd_start_time=0
+    (( s >= 1 )) || return 0
+    local -i h=s/3600 m=s/60%60
+    (( s -= h * 3600 + m * 60 ))
+    if (( h )); then
+        printf -v _prompt_elapsed '%dh %dm %.1fs' h m s
+    elif (( m )); then
+        printf -v _prompt_elapsed '%dm %.1fs' m s
+    else
+        printf -v _prompt_elapsed '%.1fs' s
+    fi
+}
+
+PROMPT='%(0#.%F{red}root@%F{white}%m:.)%F{cyan}%B$_prompt_dir%b%F{green}${vcs_info_msg_0_}%(!.%F{red}%B#%b%f.%F{white}>%f) '
+RPROMPT='%F{red}%(?..%?)%f $_prompt_elapsed'
+
+codex() {
+    if (( ${@[(Ie)--no-daemon]} )); then
+        command codex "$@"
+        return
+    fi
+    case "${1-}" in
+        agents|exec|e|review|login|logout|mcp|plugin|app-server|remote-control|app|completion|update|doctor|sandbox|debug|apply|queue|archive|delete|migrate-rollouts|migrate-nfs-db|unarchive|cloud|exec-server|features|help)
+            command codex "$@" ;;
+        *) command codex --no-daemon "$@" ;;
+    esac
+}
+
+setproxy() {
+    local host="${PROXY_HOST:-127.0.0.1}" port="${PROXY_PORT:-7890}"
+    export https_proxy="http://$host:$port" http_proxy="http://$host:$port" all_proxy="socks5://$host:$port"
+    echo "proxy on: $https_proxy"
+}
+
+unsetproxy() {
+    unset http_proxy https_proxy all_proxy
+    echo "proxy off"
+}
+
+npx-skills-add() {
+    local repo="$1"; shift
+    local skill_args=()
+    if [[ $# -gt 0 && "$1" != -* ]]; then
+        skill_args=(--skill "$1"); shift
+    fi
+    npx skills add "$repo" "${skill_args[@]}" "$@" -g -y -a claude-code codex pi codebuddy
+}
+
+path=(${path:#$HOME/.local/bin} "$HOME/.local/bin")
 
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
-
-if (( $+commands[zoxide] )); then
-    eval "$(zoxide init --cmd cd zsh)"
-fi
+(( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 
 [[ -f "$HOME/.config/zsh/local.zsh" ]] && source "$HOME/.config/zsh/local.zsh"
 
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23"
 for _zsh_plugin in fzf-tab zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search; do
-    [[ -f "$_zsh_plugins/$_zsh_plugin/$_zsh_plugin.zsh" ]] && source "$_zsh_plugins/$_zsh_plugin/$_zsh_plugin.zsh"
+    [[ -f ~/.local/share/zsh/$_zsh_plugin/$_zsh_plugin.zsh ]] && source ~/.local/share/zsh/$_zsh_plugin/$_zsh_plugin.zsh
 done
-unset _zsh_plugin _zsh_plugins
+unset _zsh_plugin
 bindkey '^[[A' history-substring-search-up '^[OA' history-substring-search-up
 bindkey '^[[B' history-substring-search-down '^[OB' history-substring-search-down
