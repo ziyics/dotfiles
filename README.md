@@ -6,16 +6,14 @@
 
 Managed with [mise](https://mise.jdx.dev/).
 
-- [Vim](./dot_vimrc) with Vim-Plug
-- [Zsh](./dot_zshrc) with Zinit, fzf, and zoxide on macOS and Linux
-- [tmux](./dot_tmux.conf), and [herdr](./dot_config/herdr/config.toml)
-- [macOS preferences](./mise.macos-defaults.toml) for the keyboard, trackpad, Dock, Finder, and power
-- [Homebrew](./mise.unix.toml) for Unix CLI tools, macOS apps and fonts
-- [Apt](./mise.unix.toml) for Linux prerequisites; [WinGet and Scoop](./mise.windows.toml) for Windows packages
+- [Zsh](./dot_zshrc) with Zinit, fzf, zoxide and a [custom prompt](./dot_config/zsh/prompt.zsh) on macOS and Linux
+- [Vim](./dot_vimrc) with Vim-Plug, [tmux](./dot_tmux.conf), [Ghostty](./dot_config/ghostty/config) and [herdr](./dot_config/herdr/config.toml)
+- [Node, uv, Go](./dot_config/mise/config.toml) and [Rust](./mise.unix.toml) through mise, plus shared environment variables
+- [macOS preferences](./mise.macos-defaults.toml) for the keyboard, trackpad, Dock, Finder and power
+- [Homebrew](./mise.unix.toml) for Unix CLI tools, macOS apps and fonts; [Apt](./mise.unix.toml) for Linux prerequisites
+- [WinGet and Scoop](./mise.windows.toml) for Windows apps, CLI tools and fonts
 
 ## Setup
-
-Install [mise](https://mise.jdx.dev/installing-mise.html) and make sure Git is on `PATH`.
 
 ```sh
 git clone https://github.com/ziyics/dotfiles.git
