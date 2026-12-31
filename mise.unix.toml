@@ -43,7 +43,11 @@ rust = "stable"
 
 [bootstrap.repos]
 "~/.local/share/vim-plug" = { url = "https://github.com/junegunn/vim-plug.git", depth = 1 }
-"~/.local/share/zinit/zinit.git" = { url = "https://github.com/zdharma-continuum/zinit.git", depth = 1 }
+"~/.local/share/zsh/fzf-tab" = { url = "https://github.com/Aloxaf/fzf-tab.git", depth = 1 }
+"~/.local/share/zsh/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", depth = 1 }
+"~/.local/share/zsh/zsh-completions" = { url = "https://github.com/zsh-users/zsh-completions.git", depth = 1 }
+"~/.local/share/zsh/zsh-history-substring-search" = { url = "https://github.com/zsh-users/zsh-history-substring-search.git", depth = 1 }
+"~/.local/share/zsh/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", depth = 1 }
 
 [dotfiles]
 "~/.gitconfig/dotfiles" = { source = "dot_gitconfig", template = "tera" }

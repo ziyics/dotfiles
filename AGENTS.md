@@ -5,7 +5,7 @@
 - The checkout lives at `~/github/dotfiles`. Never read, print or commit `~/.config/zsh/local.zsh`; it may hold secrets. `~/.config/mise/config.local.toml` is untracked because it names work npm CLIs.
 - Source files carry no comments except tool markers. Decisions go here.
 - Unix CLI tools come from Homebrew, except language runtimes and their managers, which mise owns, and Claude Code and oxfmt, which npm installs into `~/.local`. apt installs only prerequisites, since Ubuntu 22.04's apt zoxide recurses on `cd`. WSL never touches Windows.
-- Zsh load order matters: completion and ZLE prerequisites load first and synchronously; highlighting and fzf-tab load last. Zinit writes into its plugin directories, so they stay out of `[bootstrap.repos]`, and checks discard the first start, when it clones them.
+- Zsh plugins are plain clones from `[bootstrap.repos]`, sourced without a plugin manager. Order matters: zsh-completions joins `fpath` before `compinit`; fzf-tab loads after `compinit` and before the widget wrappers; history-substring-search loads after syntax highlighting, as its README requires.
 - Zsh startup forks nothing. The OMZ git plugin forks Git, so it stays out. On WSL, zsh scans every PATH entry, so PATH keeps only the Windows paths in use; Scoop shims need PowerShell.
 - `vcs_info` owns Git; Git discovery is skipped only where no repository can exist.
 - Codex runs with `--no-daemon` so herdr hooks get the right pane ID.

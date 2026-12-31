@@ -1,49 +1,56 @@
 source "$HOME/.config/zsh/brew.zsh"
 
-setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP
+HISTFILE="${HISTFILE:-$HOME/.zsh_history}" HISTSIZE=50000 SAVEHIST=10000
+setopt EXTENDED_HISTORY HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_VERIFY SHARE_HISTORY
+setopt AUTO_CD EXTENDED_GLOB INTERACTIVE_COMMENTS NO_BEEP COMPLETE_IN_WORD ALWAYS_TO_END NO_FLOW_CONTROL
+WORDCHARS=''
 
-source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+bindkey -e
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+bindkey '^[[H' beginning-of-line '^[[F' end-of-line '^[OH' beginning-of-line '^[OF' end-of-line
+bindkey '^[[3~' delete-char '^[[3;5~' kill-word '^[[1;5C' forward-word '^[[1;5D' backward-word
+bindkey '^[[Z' reverse-menu-complete
+
+_sudo_command_line() {
+    [[ -z $BUFFER ]] && zle up-history
+    if [[ $BUFFER == "sudo "* ]]; then
+        BUFFER=${BUFFER#sudo }
+        (( CURSOR = CURSOR > 5 ? CURSOR - 5 : 0 ))
+    else
+        BUFFER="sudo $BUFFER"
+        (( CURSOR += 5 ))
+    fi
+}
+zle -N _sudo_command_line
+bindkey '\e\e' _sudo_command_line
+
+_zsh_plugins="${XDG_DATA_HOME:-$HOME/.local/share}/zsh"
 
 if (( $+commands[brew] )) && [[ -n $HOMEBREW_PREFIX ]]; then
     fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" "${(@)fpath:#$HOMEBREW_PREFIX/share/zsh/site-functions}")
 fi
+fpath=("$_zsh_plugins/zsh-completions/src" $fpath)
 
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23"
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors ''
+zstyle ':completion:*' menu no
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*:descriptions' format '[%d]'
 
-zinit blockf compile light-mode for zsh-users/zsh-completions
-
-zinit for \
-    OMZL::completion.zsh \
-    OMZL::history.zsh \
-    OMZL::key-bindings.zsh
-
-zinit lucid compile light-mode for zsh-users/zsh-history-substring-search
-bindkey '\e[A' history-substring-search-up
-bindkey '\e[B' history-substring-search-down
-bindkey '\eOA' history-substring-search-up
-bindkey '\eOB' history-substring-search-down
-
-zinit lucid wait="0" compile light-mode for \
-    atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions \
-    OMZP::sudo/sudo.plugin.zsh \
-    zsh-users/zsh-syntax-highlighting \
-    Aloxaf/fzf-tab
-
-autoload -Uz compinit
+autoload -Uz compinit bashcompinit
 () {
-    local dump="${ZINIT[ZCOMPDUMP_PATH]:-${ZDOTDIR:-$HOME}/.zcompdump}"
-    local -a fresh=("$dump"(N-m-1)) broken=("${ZINIT[COMPLETIONS_DIR]}"/_*(N-@))
-    (( $#broken )) && command rm -f -- "$broken[@]" "$dump" "$dump.zwc"
-    if (( $#fresh && ! $#broken )); then
+    local dump="${ZDOTDIR:-$HOME}/.zcompdump"
+    local -a fresh=("$dump"(N-m-1))
+    if (( $#fresh )); then
         compinit -C -d "$dump"
     else
         compinit -d "$dump" && [[ -f "$dump" ]] && touch -cm -- "$dump"
     fi
 }
-
-zinit cdreplay -q
-autoload -Uz "${ZINIT[BIN_DIR]}/_zinit"
-compdef _zinit zinit
+bashcompinit
 
 _complete_uv() {
     local script flag=generate-shell-completion
@@ -55,7 +62,6 @@ compdef _complete_uv uv uvx
 
 zstyle ':fzf-tab:*' fzf-flags --height=50% --border --color=hl:yellow,hl+:yellow:bold
 zstyle ':fzf-tab:*' prefix ''
-zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':fzf-tab:*' switch-group 'ctrl-space' 'ctrl-/'
 
 for _zsh_config in "$HOME/.config/zsh/"{fzf,prompt,alias}.zsh; do
@@ -75,3 +81,11 @@ if (( $+commands[zoxide] )); then
 fi
 
 [[ -f "$HOME/.config/zsh/local.zsh" ]] && source "$HOME/.config/zsh/local.zsh"
+
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23"
+for _zsh_plugin in fzf-tab zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search; do
+    [[ -f "$_zsh_plugins/$_zsh_plugin/$_zsh_plugin.zsh" ]] && source "$_zsh_plugins/$_zsh_plugin/$_zsh_plugin.zsh"
+done
+unset _zsh_plugin _zsh_plugins
+bindkey '^[[A' history-substring-search-up '^[OA' history-substring-search-up
+bindkey '^[[B' history-substring-search-down '^[OB' history-substring-search-down

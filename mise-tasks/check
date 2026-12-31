@@ -6,7 +6,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 export PATH="$HOME/.local/bin:$PATH" TERM="${TERM:-xterm-256color}"
 . dot_config/zsh/brew.zsh || fail 'Homebrew environment unavailable'
-for file in .config/zsh/local.zsh .local/share/zinit/zinit.git/zinit.zsh .vim/autoload/plug.vim; do
+for file in .config/zsh/local.zsh .vim/autoload/plug.vim; do
   [[ -f "$HOME/$file" ]] || fail "Missing ~/$file"
 done
 [[ ! -L "$HOME/.config/zsh/local.zsh" ]] || fail 'local.zsh should be a regular file'
@@ -28,7 +28,10 @@ check_zsh() {
       command -v "$cmd" >/dev/null || { print -ru2 -- "$cmd not installed"; exit 1; }
     done
     [[ $_comps[uv] == _complete_uv && $_comps[uvx] == _complete_uv ]] || { print -ru2 -- "uv completions not registered"; exit 1; }
-    [[ $_comps[zinit] == _zinit ]] || { print -ru2 -- "zinit completion not registered"; exit 1; }
+    for fn in _zsh_autosuggest_start _zsh_highlight history-substring-search-up; do
+      (( $+functions[$fn] )) || { print -ru2 -- "zsh plugin function $fn missing"; exit 1; }
+    done
+    [[ $widgets[fzf-tab-complete] == user:* && ${fpath[(I)*/zsh-completions/src]} -gt 0 ]] || { print -ru2 -- "fzf-tab or zsh-completions missing"; exit 1; }
     [[ ${commands[node]:A} == */mise/installs/node/* ]] && node --version >/dev/null || { print -ru2 -- "mise Node is unavailable"; exit 1; }
     for cmd in uv go; do
       [[ ${commands[$cmd]:A} == */mise/installs/* ]] || { print -ru2 -- "mise $cmd is unavailable"; exit 1; }
