@@ -8,15 +8,14 @@ if (( $+commands[brew] )) && [[ -n $HOMEBREW_PREFIX ]]; then
     fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" "${(@)fpath:#$HOMEBREW_PREFIX/share/zsh/site-functions}")
 fi
 
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23" YSU_MODE=BESTMATCH
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=23"
 
 zinit blockf compile light-mode for zsh-users/zsh-completions
 
 zinit for \
     OMZL::completion.zsh \
     OMZL::history.zsh \
-    OMZL::key-bindings.zsh \
-    OMZL::theme-and-appearance.zsh
+    OMZL::key-bindings.zsh
 
 zinit lucid compile light-mode for zsh-users/zsh-history-substring-search
 bindkey '\e[A' history-substring-search-up
@@ -26,14 +25,7 @@ bindkey '\eOB' history-substring-search-down
 
 zinit lucid wait="0" compile light-mode for \
     atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions \
-    MichaelAquilina/zsh-you-should-use \
-    OMZL::clipboard.zsh \
-    OMZP::copypath/copypath.plugin.zsh \
-    OMZP::copybuffer/copybuffer.plugin.zsh \
     OMZP::sudo/sudo.plugin.zsh \
-    OMZP::colored-man-pages/colored-man-pages.plugin.zsh \
-    if'(( ${+commands[kubectl]} ))' OMZP::kubectl/kubectl.plugin.zsh \
-    if'(( ${+commands[docker]} ))' OMZP::docker/docker.plugin.zsh \
     zsh-users/zsh-syntax-highlighting \
     Aloxaf/fzf-tab
 
