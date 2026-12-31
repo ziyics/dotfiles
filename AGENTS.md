@@ -5,6 +5,7 @@
 - The checkout lives at `~/github/dotfiles`. Never read, print or commit `~/.config/zsh/local.zsh`; it may hold secrets. `~/.config/mise/config.local.toml` is untracked because it names work npm CLIs.
 - Source files carry no comments except tool markers. Decisions go here.
 - Unix CLI tools come from Homebrew, except language runtimes and their managers, which mise owns, and Claude Code and oxfmt, which npm installs into `~/.local`. apt installs only prerequisites, since Ubuntu 22.04's apt zoxide recurses on `cd`. WSL never touches Windows.
+- GUI casks and MAS apps require `env = "gui"` and `os = "macos"`. `.miserc.toml` enables `gui` so plain `mise bootstrap` installs every CLI and app; CI sets `MISE_ENV: unix` to skip GUI packages.
 - Zsh is one file, `dot_zshrc`. Aliases and non-secret variables live in mise's `[shell_alias]` and `[env]`; zsh keeps only what must run in the shell: options, widgets, completion, prompt and functions that change shell state.
 - Zsh plugins are plain clones from `[bootstrap.repos]`. zsh-completions joins `fpath` before `compinit`; fzf-tab, autosuggestions, highlighting and history-substring-search load last, in that order, after mise sets their variables.
 - Zsh startup forks nothing. The OMZ git plugin forks Git, so it stays out. On WSL, zsh scans every PATH entry, so PATH keeps only the Windows paths in use; Scoop shims need PowerShell.

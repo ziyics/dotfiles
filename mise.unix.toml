@@ -18,25 +18,25 @@ rust = "stable"
 "apt:vim" = { os = "linux" }
 "apt:zsh" = { os = "linux" }
 
-"brew-cask:alt-tab" = { env = "gui" }
-"brew-cask:betterdisplay" = { env = "gui" }
-"brew-cask:boringbar/chest/chest" = { env = "gui" }
-"brew-cask:ghostty" = { env = "gui" }
-"brew-cask:itsycal" = { env = "gui" }
-"brew-cask:maccy" = { env = "gui" }
-"brew-cask:obsidian" = { env = "gui" }
+"brew-cask:alt-tab" = { env = "gui", os = "macos" }
+"brew-cask:betterdisplay" = { env = "gui", os = "macos" }
+"brew-cask:boringbar/chest/chest" = { env = "gui", os = "macos" }
+"brew-cask:ghostty" = { env = "gui", os = "macos" }
+"brew-cask:itsycal" = { env = "gui", os = "macos" }
+"brew-cask:maccy" = { env = "gui", os = "macos" }
+"brew-cask:obsidian" = { env = "gui", os = "macos" }
 "brew-cask:omniwm" = { env = "gui", os = "macos/arm64" }
-"brew-cask:rectangle" = { env = "gui" }
-"brew-cask:rex-app" = { env = "gui" }
-"brew-cask:snipaste" = { env = "gui" }
-"brew-cask:tinycast" = { env = "gui" }
+"brew-cask:rectangle" = { env = "gui", os = "macos" }
+"brew-cask:rex-app" = { env = "gui", os = "macos" }
+"brew-cask:snipaste" = { env = "gui", os = "macos" }
+"brew-cask:tinycast" = { env = "gui", os = "macos" }
 
-"brew-cask:font-fira-code-nerd-font" = { env = "gui" }
-"brew-cask:font-google-sans-code" = { env = "gui" }
-"brew-cask:font-sauce-code-pro-nerd-font" = { env = "gui" }
-"brew-cask:font-symbols-only-nerd-font" = { env = "gui" }
+"brew-cask:font-fira-code-nerd-font" = { env = "gui", os = "macos" }
+"brew-cask:font-google-sans-code" = { env = "gui", os = "macos" }
+"brew-cask:font-sauce-code-pro-nerd-font" = { env = "gui", os = "macos" }
+"brew-cask:font-symbols-only-nerd-font" = { env = "gui", os = "macos" }
 
-"mas:937984704" = { env = "gui" }
+"mas:937984704" = { env = "gui", os = "macos" }
 
 [bootstrap.brew.taps]
 "boringbar/chest" = "https://github.com/boringbar/chest.git"
