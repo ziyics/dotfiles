@@ -24,7 +24,7 @@ shell=$(command -v zsh)
 mise_dir=$(dirname "$(command -v mise)")
 check_zsh() {
   env -u HOMEBREW_PREFIX PATH="$HOME/.local/bin:$mise_dir:/usr/bin:/bin" "$shell" -ic '
-    for cmd in brew zsh curl fzf fd go rg zoxide tmux tldr uv uvx rustup; do
+    for cmd in brew zsh vim curl fzf fd go rg zoxide tmux tldr uv uvx rustup pi; do
       command -v "$cmd" >/dev/null || { print -ru2 -- "$cmd not installed"; exit 1; }
     done
     [[ $_comps[uv] == _complete_uv && $_comps[uvx] == _complete_uv ]] || { print -ru2 -- "uv completions not registered"; exit 1; }

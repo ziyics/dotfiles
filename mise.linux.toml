@@ -1,0 +1,30 @@
+[bootstrap.dnf.repos]
+ghostty = { copr = "scottames/ghostty" }
+
+[bootstrap.packages]
+"brew:wl-clipboard" = "latest"
+
+"dnf:vim-enhanced" = {}
+"dnf:zsh" = {}
+
+"dnf:ghostty" = {}
+"dnf:webkit2gtk4.1" = {}
+
+"flatpak-user:com.visualstudio.code" = {}
+
+"brew-cask:font-fira-code-nerd-font" = {}
+"brew-cask:font-google-sans-code" = {}
+"brew-cask:font-sauce-code-pro-nerd-font" = {}
+"brew-cask:font-symbols-only-nerd-font" = {}
+
+[bootstrap.hooks]
+pre-packages = '''
+if command -v flatpak >/dev/null 2>&1 && [ ! -e /run/WSL ] && [ -z "${WSL_DISTRO_NAME:-}" ]; then
+  flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+fi
+'''
+post-packages = '''
+if [ ! -e /run/WSL ] && [ -z "${WSL_DISTRO_NAME:-}" ]; then
+  {{ (config_root ~ '/mise-tasks/install-magpie') | quote }}
+fi
+'''

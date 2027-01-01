@@ -14,7 +14,7 @@ bindkey '^[[3~' delete-char '^[[3;5~' kill-word '^[[1;5C' forward-word '^[[1;5D'
 bindkey '^[[Z' reverse-menu-complete
 
 _sudo_command_line() {
-    [[ -z $BUFFER ]] && zle up-history
+    [[ -n $BUFFER ]] || zle up-history
     if [[ $BUFFER == "sudo "* ]]; then
         BUFFER=${BUFFER#sudo }
         (( CURSOR = CURSOR > 5 ? CURSOR - 5 : 0 ))
@@ -45,11 +45,7 @@ zstyle ':fzf-tab:*' switch-group 'ctrl-space' 'ctrl-/'
 
 autoload -Uz compinit bashcompinit
 _zcompdump=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
-if (( $#_zcompdump )); then
-    compinit -C
-else
-    compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump
-fi
+(( $#_zcompdump )) && compinit -C || { compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump; }
 bashcompinit
 unset _zcompdump
 
@@ -76,20 +72,19 @@ _fzf_compgen_dir() {
     fd --type d --hidden --follow --exclude .git . "$1"
 }
 
+_vcs_info_git() {
+    reply=(git)
+    [[ -z ${GIT_DIR-} ]] || return
+    local dir=${${:-.}:A}
+    while [[ $dir != / && ! -e $dir/.git && ! -e $dir/HEAD && ! -L $dir/HEAD ]]; do
+        dir=${dir:h}
+    done
+    [[ $dir == / && ! -e /.git && ! -e /HEAD && ! -L /HEAD ]] && reply=(/dev/null)
+}
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git:*' formats '[%b]'
 zstyle ':vcs_info:git:*' actionformats '[%b|%a]'
-zstyle -e ':vcs_info:git:*' command '
-    reply=(git)
-    if [[ -z ${GIT_DIR-} ]]; then
-        local dir=${${:-.}:A}
-        while [[ $dir == /* ]]; do
-            [[ -e ${dir%/}/.git || -e ${dir%/}/HEAD || -L ${dir%/}/HEAD ]] && break
-            if [[ $dir == / ]]; then reply=(/dev/null); break; fi
-            dir=${dir:h}
-        done
-    fi
-'
+zstyle -e ':vcs_info:git:*' command _vcs_info_git
 
 zmodload zsh/datetime
 typeset -F cmd_start_time=0
@@ -123,15 +118,12 @@ PROMPT='%(0#.%F{red}root@%F{white}%m:.)%F{cyan}%B$_prompt_dir%b%F{green}${vcs_in
 RPROMPT='%F{red}%(?..%?)%f $_prompt_elapsed'
 
 codex() {
-    if (( ${@[(Ie)--no-daemon]} )); then
+    local -a passthrough=(agents exec e review login logout mcp plugin app-server remote-control app completion update doctor sandbox debug apply queue archive delete migrate-rollouts migrate-nfs-db unarchive cloud exec-server features help)
+    if (( ${@[(Ie)--no-daemon]} )) || (( ${passthrough[(Ie)${1-}]} )); then
         command codex "$@"
-        return
+    else
+        command codex --no-daemon "$@"
     fi
-    case "${1-}" in
-        agents|exec|e|review|login|logout|mcp|plugin|app-server|remote-control|app|completion|update|doctor|sandbox|debug|apply|queue|archive|delete|migrate-rollouts|migrate-nfs-db|unarchive|cloud|exec-server|features|help)
-            command codex "$@" ;;
-        *) command codex --no-daemon "$@" ;;
-    esac
 }
 
 setproxy() {
@@ -146,11 +138,9 @@ unsetproxy() {
 }
 
 npx-skills-add() {
-    local repo="$1"; shift
-    local skill_args=()
-    if [[ $# -gt 0 && "$1" != -* ]]; then
-        skill_args=(--skill "$1"); shift
-    fi
+    local repo="$1" skill_args=()
+    shift
+    [[ $# -gt 0 && "$1" != -* ]] && { skill_args=(--skill "$1"); shift; }
     npx skills add "$repo" "${skill_args[@]}" "$@" -g -y -a claude-code codex pi codebuddy
 }
 

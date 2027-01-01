@@ -8,62 +8,41 @@ fail() { echo "FAIL: $*" >&2; failed=1; }
 
 tracked=$(git ls-files --cached --others --exclude-standard)
 
-if grep -qx 'dot_config/zsh/local.zsh' <<<"$tracked"; then
-  fail 'dot_config/zsh/local.zsh must stay untracked'
-fi
-if grep -qE '(^|/)config\.local\.toml$' <<<"$tracked"; then
-  fail 'config.local.toml must stay untracked'
-fi
+grep -qx 'dot_config/zsh/local.zsh' <<<"$tracked" && fail 'dot_config/zsh/local.zsh must stay untracked'
+grep -qE '(^|/)config\.local\.toml$' <<<"$tracked" && fail 'config.local.toml must stay untracked'
+grep -qx 'auto_env = true' .miserc.toml || fail '.miserc.toml must set auto_env = true'
+grep -nE '(^|[[:space:]{])env[[:space:]]*=' .miserc.toml mise*.toml && fail 'mise configs must not use env conditions'
 
 zsh_files=(dot_zshrc dot_zprofile dot_zshenv dot_config/zsh/*.zsh)
-task_files=(mise-tasks/bootstrap mise-tasks/check mise-tasks/lint/*)
+task_files=(mise-tasks/bootstrap mise-tasks/check mise-tasks/install-magpie mise-tasks/lint/*)
+configs=(mise.toml mise.unix.toml mise.macos.toml mise.linux.toml mise.wsl.toml mise.windows.toml)
 hash_files=("${zsh_files[@]}" dot_tmux.conf dot_gitconfig dot_config/ghostty/config dot_config/herdr/config.toml dot_config/nushell/*.nu mise*.toml dot_config/mise/config.toml "${task_files[@]}")
-if out=$( { grep -nE '^[[:space:]]*#' "${hash_files[@]}"; grep -nE '^[[:space:]]*"' dot_vimrc; } 2>/dev/null | grep -vE ':1:#!|:[0-9]+:#MISE '); then
-  fail "source comments are for tool markers only:
+out=$( { grep -nE '^[[:space:]]*#' "${hash_files[@]}"; grep -nE '^[[:space:]]*"' dot_vimrc; } 2>/dev/null | grep -vE ':1:#!|:[0-9]+:#MISE ') && fail "source comments are for tool markers only:
 $out"
-fi
 
 allowed_subshells='mise activate zsh\)|zoxide init --cmd cd zsh\)|brew_prefix/bin/brew" shellenv|command "\$service" "\$flag" zsh'
-if out=$(grep -nE '\$\([^(]|`' "${zsh_files[@]}" | grep -vE "$allowed_subshells"); then
-  fail "zsh startup must not fork; use zsh parameters instead:
+out=$(grep -nE '\$\([^(]|`' "${zsh_files[@]}" | grep -vE "$allowed_subshells") && fail "zsh startup must not fork; use zsh parameters instead:
 $out"
-fi
-if grep -qE 'OMZP?::(plugins/)?git([/. ]|$)' dot_zshrc; then
-  fail 'the OMZ git plugin forks Git at startup'
-fi
-if grep -qE '(^|[^_])(NVM_DIR|nvm\.sh|\bnvm\b)' "${zsh_files[@]}" mise*.toml mise-tasks/check; then
-  fail 'Node comes from mise, not NVM'
-fi
-if grep -nE 'export[[:space:]]+(GOROOT|GOPATH)=' "${zsh_files[@]}" >/dev/null; then
-  fail 'leave Go paths to Go; a shell GOPATH overrides go env -w'
-fi
+grep -qE 'OMZP?::(plugins/)?git([/. ]|$)' dot_zshrc && fail 'the OMZ git plugin forks Git at startup'
+grep -qE '(^|[^_])(NVM_DIR|nvm\.sh|\bnvm\b)' "${zsh_files[@]}" mise*.toml mise-tasks/check && fail 'Node comes from mise, not NVM'
+grep -qE 'export[[:space:]]+(GOROOT|GOPATH)=' "${zsh_files[@]}" && fail 'leave Go paths to Go; a shell GOPATH overrides go env -w'
 
 unix_config=$(<mise.unix.toml)
-mise config get --file mise.unix.toml >/dev/null 2>&1 || fail 'mise.unix.toml failed to load'
-if ! grep -qx 'login_shell = "/bin/zsh"' <<<"$unix_config"; then
-  fail 'login_shell must be "/bin/zsh"'
-fi
+for config in "${configs[@]}"; do
+  mise config get --file "$config" >/dev/null 2>&1 || fail "$config failed to load"
+done
+grep -qx 'login_shell = "/bin/zsh"' <<<"$unix_config" || fail 'login_shell must be "/bin/zsh"'
 for target in .zshenv .gitconfig; do
-  if ! grep -qE "^\"~/$target/dotfiles\" = \\{.*template = \"tera\"" <<<"$unix_config"; then
-    fail "~/$target must be a tera block edit, not a symlink"
-  fi
+  grep -qE "^\"~/$target/dotfiles\" = \\{.*template = \"tera\"" <<<"$unix_config" || fail "~/$target must be a tera block edit, not a symlink"
 done
 while read -r tap; do
   grep -qE "^\"$tap\" = " <<<"$unix_config" || fail "pin the URL for tap $tap in [bootstrap.brew.taps]"
-done < <(grep -oE '^"brew(-cask)?:[^"/]+/[^"/]+/' <<<"$unix_config" | sed -E 's/^"brew(-cask)?://; s#/$##' | sort -u)
-if grep -qE '^"brew:[^"]+" = .*os = "windows"|^"(apt|brew):' mise.windows.toml; then
-  fail 'Unix packages belong in mise.unix.toml'
-fi
-if grep -qE '^\[bootstrap\.settings\.macos' mise.toml mise.unix.toml mise.windows.toml; then
-  fail 'macOS defaults stay in mise.macos-defaults.toml so the hand-tuned Dock survives'
-fi
-if grep -nE 'credential_command' mise.toml mise.unix.toml mise.windows.toml >/dev/null; then
-  fail 'github.credential_command is ignored in project config; keep it in dot_config/mise/config.toml'
-fi
+done < <(grep -hoE '^"brew(-cask)?:[^"/]+/[^"/]+/' mise*.toml | sed -E 's/^"brew(-cask)?://; s#/$##' | sort -u)
+! grep -qE '^"brew:[^"]+" = .*os = "windows"|^"(apt|brew):' mise.windows.toml || fail 'Unix packages belong in the Unix platform configs'
+grep -qE '^\[bootstrap\.settings\.macos' "${configs[@]}" && fail 'macOS defaults stay in mise.macos-defaults.toml so the hand-tuned Dock survives'
+grep -qE 'credential_command' "${configs[@]}" && fail 'github.credential_command is ignored in project config; keep it in dot_config/mise/config.toml'
 
-if ! grep -qE 'command codex --no-daemon' dot_zshrc; then
-  fail 'run the Codex TUI with --no-daemon'
-fi
+grep -qE 'command codex --no-daemon' dot_zshrc || fail 'run the Codex TUI with --no-daemon'
 
 min=$(sed -nE 's/^min_version = "([^"]+)"/\1/p' mise.toml)
 ci=$(sed -nE "s/^  MISE_VERSION: '([^']+)'/\1/p" .github/workflows/install.yml)

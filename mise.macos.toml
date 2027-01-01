@@ -1,0 +1,29 @@
+[bootstrap.packages]
+"brew:mas" = "latest"
+
+"brew-cask:betterdisplay" = {}
+"brew-cask:boringbar/chest/chest" = {}
+"brew-cask:ghostty" = {}
+"brew-cask:itsycal" = {}
+"brew-cask:maccy" = {}
+"brew-cask:magpie" = {}
+"brew-cask:obsidian" = {}
+"brew-cask:omniwm" = { os = "macos/arm64" }
+"brew-cask:rectangle" = {}
+"brew-cask:rex-app" = {}
+"brew-cask:snipaste" = {}
+"brew-cask:tinycast" = {}
+"brew-cask:visual-studio-code" = {}
+
+"brew-cask:font-fira-code-nerd-font" = {}
+"brew-cask:font-google-sans-code" = {}
+"brew-cask:font-sauce-code-pro-nerd-font" = {}
+"brew-cask:font-symbols-only-nerd-font" = {}
+
+"mas:937984704" = {}
+
+[bootstrap.directories."~/.local/state/dotfiles"]
+
+[bootstrap.files."~/.local/state/dotfiles/macos-defaults.toml"]
+source = "mise.macos-defaults.toml"
+on_change = "mise -E macos-defaults bootstrap macos defaults apply --yes && { killall Dock Finder 2>/dev/null || true; }"

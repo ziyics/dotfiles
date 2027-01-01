@@ -1,5 +1,6 @@
 [tools]
 rust = "stable"
+"npm:@earendil-works/pi-coding-agent" = "latest"
 
 [bootstrap.packages]
 "brew:fd" = "latest"
@@ -9,34 +10,6 @@ rust = "stable"
 "brew:tlrc" = "latest"
 "brew:tmux" = "latest"
 "brew:zoxide" = "latest"
-"brew:mas" = { os = "macos" }
-"brew:wl-clipboard" = { os = "linux" }
-
-"apt:build-essential" = { os = "linux" }
-"apt:curl" = { os = "linux" }
-"apt:git" = { os = "linux" }
-"apt:vim" = { os = "linux" }
-"apt:zsh" = { os = "linux" }
-
-"brew-cask:alt-tab" = { env = "gui", os = "macos" }
-"brew-cask:betterdisplay" = { env = "gui", os = "macos" }
-"brew-cask:boringbar/chest/chest" = { env = "gui", os = "macos" }
-"brew-cask:ghostty" = { env = "gui", os = "macos" }
-"brew-cask:itsycal" = { env = "gui", os = "macos" }
-"brew-cask:maccy" = { env = "gui", os = "macos" }
-"brew-cask:obsidian" = { env = "gui", os = "macos" }
-"brew-cask:omniwm" = { env = "gui", os = "macos/arm64" }
-"brew-cask:rectangle" = { env = "gui", os = "macos" }
-"brew-cask:rex-app" = { env = "gui", os = "macos" }
-"brew-cask:snipaste" = { env = "gui", os = "macos" }
-"brew-cask:tinycast" = { env = "gui", os = "macos" }
-
-"brew-cask:font-fira-code-nerd-font" = { env = "gui", os = "macos" }
-"brew-cask:font-google-sans-code" = { env = "gui", os = "macos" }
-"brew-cask:font-sauce-code-pro-nerd-font" = { env = "gui", os = "macos" }
-"brew-cask:font-symbols-only-nerd-font" = { env = "gui", os = "macos" }
-
-"mas:937984704" = { env = "gui", os = "macos" }
 
 [bootstrap.brew.taps]
 "boringbar/chest" = "https://github.com/boringbar/chest.git"
@@ -62,14 +35,6 @@ rust = "stable"
 target = "~/.config"
 manifest = "git"
 exclude = ["*.zwc", "zsh/local.zsh", "nushell/**"]
-
-[bootstrap.directories."~/.local/state/dotfiles"]
-os = "macos"
-
-[bootstrap.files."~/.local/state/dotfiles/macos-defaults.toml"]
-os = "macos"
-source = "mise.macos-defaults.toml"
-on_change = "mise -E macos-defaults bootstrap macos defaults apply --yes && { killall Dock Finder 2>/dev/null || true; }"
 
 [bootstrap.user]
 login_shell = "/bin/zsh"

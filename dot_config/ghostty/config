@@ -8,6 +8,9 @@ theme = Tomorrow Night
 window-width = 108
 window-height = 28
 
+window-decoration = client
+window-theme = ghostty
+gtk-titlebar-style = tabs
 window-show-tab-bar = always
 window-new-tab-position = end
 
