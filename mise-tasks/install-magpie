@@ -1,6 +1,6 @@
 #!/bin/bash
-#MISE description="Install the Magpie desktop app on linux desktop"
+#MISE description="Install the Magpie CLI"
 set -euo pipefail
 
-[[ -x "$HOME/.local/bin/magpie" && -f "$HOME/.local/share/applications/magpie.desktop" ]] && exit 0
-curl -fsSL https://usemagpie.ai/install.sh | sh -s -- --gui
+[[ -x "$HOME/.local/bin/magpie" ]] && exit 0
+curl -fsSL https://usemagpie.ai/install.sh | sh -s -- --tui
