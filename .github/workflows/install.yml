@@ -29,11 +29,11 @@ jobs:
       matrix:
         include:
           - name: fedora-45
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
             container: fedora:45
             mise_sha256: 43f7f3f2176f0cbf5ff69345604c86d55d6dacf062a73c5a4805b952afe406c0
-          - name: macos-15
-            runner: macos-15
+          - name: macos-26
+            runner: macos-26
             mise_sha256: 69a8f8d4fa69a53dfda560532c09bc9247bbbdcd2a866ab174ba3438bd33994b
     env:
       MISE_ENV: unix
