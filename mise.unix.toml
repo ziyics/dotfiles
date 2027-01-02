@@ -1,18 +1,23 @@
 [tools]
 rust = "stable"
 "npm:@earendil-works/pi-coding-agent" = "latest"
+"github:aliyun/aliyun-cli" = "latest"
 
 [bootstrap.packages]
-"brew:fd" = "latest"
-"brew:fzf" = "latest"
-"brew:gh" = "latest"
-"brew:ripgrep" = "latest"
-"brew:tlrc" = "latest"
-"brew:tmux" = "latest"
-"brew:zoxide" = "latest"
-
-[bootstrap.brew.taps]
-"boringbar/chest" = "https://github.com/boringbar/chest.git"
+"dnf:fd-find" = { os = "linux" }
+"brew:fd" = { os = "macos" }
+"dnf:fzf" = { os = "linux" }
+"brew:fzf" = { os = "macos" }
+"dnf:gh" = { os = "linux" }
+"brew:gh" = { os = "macos" }
+"dnf:ripgrep" = { os = "linux" }
+"brew:ripgrep" = { os = "macos" }
+"dnf:tldr" = { os = "linux" }
+"brew:tlrc" = { os = "macos" }
+"dnf:tmux" = { os = "linux" }
+"brew:tmux" = { os = "macos" }
+"dnf:zoxide" = { os = "linux" }
+"brew:zoxide" = { os = "macos" }
 
 [bootstrap.repos]
 "~/.local/share/vim-plug" = { url = "https://github.com/junegunn/vim-plug.git", depth = 1 }
@@ -41,8 +46,10 @@ login_shell = "/bin/zsh"
 
 [bootstrap.hooks]
 post-packages = '''
+{% if os() == 'macos' -%}
 {% if (system_brew_prefix ~ '/bin/brew') is not file -%}
 NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+{%- endif %}
 {%- endif %}
 '''
 post-dotfiles = """

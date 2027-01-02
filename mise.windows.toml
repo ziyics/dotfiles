@@ -14,7 +14,6 @@ MISE_BASH_PATH = '{{ [env.USERPROFILE, "scoop", "apps", "git", "current", "bin",
 "winget:Tencent.WeChat.Universal" = "latest"
 "winget:9PFHDD62MXS1" = "latest"
 
-"winget:Canonical.Ubuntu.2204" = "latest"
 "winget:Microsoft.WSL" = "latest"
 
 "winget:ajeetdsouza.zoxide" = "latest"

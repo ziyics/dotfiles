@@ -22,6 +22,9 @@
 
 "mas:937984704" = {}
 
+[bootstrap.brew.taps]
+"boringbar/chest" = "https://github.com/boringbar/chest.git"
+
 [bootstrap.directories."~/.local/state/dotfiles"]
 
 [bootstrap.files."~/.local/state/dotfiles/macos-defaults.toml"]

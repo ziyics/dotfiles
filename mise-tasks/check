@@ -24,9 +24,12 @@ shell=$(command -v zsh)
 mise_dir=$(dirname "$(command -v mise)")
 check_zsh() {
   env -u HOMEBREW_PREFIX PATH="$HOME/.local/bin:$mise_dir:/usr/bin:/bin" "$shell" -ic '
-    for cmd in brew zsh vim curl fzf fd go rg zoxide tmux tldr uv uvx rustup pi; do
+    for cmd in zsh vim curl gh fzf fd go rg zoxide tmux tldr uv uvx rustup pi aliyun; do
       command -v "$cmd" >/dev/null || { print -ru2 -- "$cmd not installed"; exit 1; }
     done
+    if [[ $OSTYPE == darwin* ]]; then
+      command -v brew >/dev/null || { print -ru2 -- "brew not installed"; exit 1; }
+    fi
     [[ $_comps[uv] == _complete_uv && $_comps[uvx] == _complete_uv ]] || { print -ru2 -- "uv completions not registered"; exit 1; }
     for fn in _zsh_autosuggest_start _zsh_highlight history-substring-search-up; do
       (( $+functions[$fn] )) || { print -ru2 -- "zsh plugin function $fn missing"; exit 1; }
@@ -36,6 +39,7 @@ check_zsh() {
     for cmd in uv go; do
       [[ ${commands[$cmd]:A} == */mise/installs/* ]] || { print -ru2 -- "mise $cmd is unavailable"; exit 1; }
     done
+    [[ ${commands[aliyun]} == */mise/shims/aliyun || ${commands[aliyun]:A} == */mise/installs/* ]] || { print -ru2 -- "mise aliyun is unavailable"; exit 1; }
     rustc --version >/dev/null || exit 1
     fzf --zsh >/dev/null
   '

@@ -28,6 +28,7 @@ grep -qE '(^|[^_])(NVM_DIR|nvm\.sh|\bnvm\b)' "${zsh_files[@]}" mise*.toml mise-t
 grep -qE 'export[[:space:]]+(GOROOT|GOPATH)=' "${zsh_files[@]}" && fail 'leave Go paths to Go; a shell GOPATH overrides go env -w'
 
 unix_config=$(<mise.unix.toml)
+macos_config=$(<mise.macos.toml)
 for config in "${configs[@]}"; do
   mise config get --file "$config" >/dev/null 2>&1 || fail "$config failed to load"
 done
@@ -36,9 +37,15 @@ for target in .zshenv .gitconfig; do
   grep -qE "^\"~/$target/dotfiles\" = \\{.*template = \"tera\"" <<<"$unix_config" || fail "~/$target must be a tera block edit, not a symlink"
 done
 while read -r tap; do
-  grep -qE "^\"$tap\" = " <<<"$unix_config" || fail "pin the URL for tap $tap in [bootstrap.brew.taps]"
+  grep -qE "^\"$tap\" = " <<<"$macos_config" || fail "pin the URL for tap $tap in [bootstrap.brew.taps]"
 done < <(grep -hoE '^"brew(-cask)?:[^"/]+/[^"/]+/' mise*.toml | sed -E 's/^"brew(-cask)?://; s#/$##' | sort -u)
-! grep -qE '^"brew:[^"]+" = .*os = "windows"|^"(apt|brew):' mise.windows.toml || fail 'Unix packages belong in the Unix platform configs'
+out=$(grep -E '^"(dnf|brew|brew-cask):' mise.unix.toml | grep -v 'os = ') && fail "Unix CLI packages must set os:
+$out"
+grep -qE '^"apt:' mise*.toml && fail 'Ubuntu is retired; Linux packages use dnf'
+grep -qE '^"(brew|brew-cask):' mise.linux.toml && fail 'mise.linux.toml uses dnf only'
+grep -qE '^"dnf:' mise.macos.toml && fail 'mise.macos.toml uses brew only'
+grep -qE '^"(apt|brew|brew-cask|dnf):' mise.windows.toml && fail 'Unix packages belong in the Unix platform configs'
+grep -q 'linuxbrew' mise*.toml dot_config/zsh/*.zsh dot_zshrc dot_zprofile && fail 'Linux uses dnf, not Linuxbrew'
 grep -qE '^\[bootstrap\.settings\.macos' "${configs[@]}" && fail 'macOS defaults stay in mise.macos-defaults.toml so the hand-tuned Dock survives'
 grep -qE 'credential_command' "${configs[@]}" && fail 'github.credential_command is ignored in project config; keep it in dot_config/mise/config.toml'
 

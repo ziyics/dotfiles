@@ -3,14 +3,13 @@ skip_global_compinit=1
 {%- set wsl = env.WSL_DISTRO_NAME | default(value='') -%}
 {%- if wsl %}
 {%- set win_home = exec(command='/mnt/c/Windows/System32/cmd.exe /c echo %USERNAME% 2>/dev/null') | trim %}
-if [[ -n $WSL_DISTRO_NAME ]]; then
-    path=("${(@)path:#/mnt/c/*}")
-    path+=(
-        /mnt/c/Windows/System32/WindowsPowerShell/v1.0(N-/)
-        "/mnt/c/Users/{{ win_home }}/AppData/Local/Programs/Microsoft VS Code/bin"(N-/)
-        /mnt/c/Users/{{ win_home }}/scoop/shims(N-/)
-    )
-fi
+export WSL_DISTRO_NAME="${WSL_DISTRO_NAME:-{{ wsl }}}"
+path=("${(@)path:#/mnt/c/*}")
+path+=(
+    /mnt/c/Windows/System32/WindowsPowerShell/v1.0(N-/)
+    "/mnt/c/Users/{{ win_home }}/AppData/Local/Programs/Microsoft VS Code/bin"(N-/)
+    /mnt/c/Users/{{ win_home }}/scoop/shims(N-/)
+)
 {%- endif %}
 
 [[ -f "${CARGO_HOME:-$HOME/.cargo}/env" ]] && source "${CARGO_HOME:-$HOME/.cargo}/env"

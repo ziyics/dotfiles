@@ -6,8 +6,9 @@ prompt_new_tab_name = false
 
 status_indicators = "symbols"
 [theme]
-name = "terminal"
+name = "catppuccin"
 
+auto_switch = false
 [ui.toast]
 delivery = "herdr"
 

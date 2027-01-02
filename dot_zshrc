@@ -60,8 +60,13 @@ compdef _complete_uv uv uvx
 [[ -s ~/.bun/_bun ]] && source ~/.bun/_bun
 
 if [[ -o interactive && -t 1 ]] && (( $+commands[fzf] )); then
-    source "${commands[fzf]:A:h:h}/shell/key-bindings.zsh"
-    source "${commands[fzf]:A:h:h}/shell/completion.zsh"
+    fzf_shell="${commands[fzf]:A:h:h}/shell"
+    [[ -f $fzf_shell/key-bindings.zsh ]] || fzf_shell=/usr/share/fzf/shell
+    if [[ -f $fzf_shell/key-bindings.zsh ]]; then
+        source "$fzf_shell/key-bindings.zsh"
+        source "$fzf_shell/completion.zsh"
+    fi
+    unset fzf_shell
 fi
 
 _fzf_compgen_path() {

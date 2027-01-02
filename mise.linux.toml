@@ -1,19 +1,21 @@
+[bootstrap.dnf.repos]
+nerd-fonts = { copr = "aquacash5/nerd-fonts" }
+
 [bootstrap.packages]
-"apt:build-essential" = {}
-"apt:curl" = {}
-"apt:git" = {}
-"apt:vim" = {}
-"apt:zsh" = {}
-
-"brew:wl-clipboard" = "latest"
-
+"dnf:curl" = {}
+"dnf:gcc" = {}
+"dnf:gcc-c++" = {}
+"dnf:git" = {}
+"dnf:make" = {}
+"dnf:openssl3-libs" = {}
 "dnf:vim-enhanced" = {}
+"dnf:wl-clipboard" = {}
 "dnf:zsh" = {}
 
-"brew-cask:font-fira-code-nerd-font" = {}
-"brew-cask:font-google-sans-code" = {}
-"brew-cask:font-sauce-code-pro-nerd-font" = {}
-"brew-cask:font-symbols-only-nerd-font" = {}
+"dnf:fira-code-nerd-fonts" = {}
+"dnf:google-sans-code-nerd-fonts" = {}
+"dnf:nerd-fonts-symbols-only" = {}
+"dnf:source-code-pro-nerd-fonts" = {}
 
 [bootstrap.hooks]
 post-packages = '''
